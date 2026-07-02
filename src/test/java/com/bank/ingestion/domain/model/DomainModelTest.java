@@ -112,4 +112,31 @@ class DomainModelTest {
         assertThat(warning.getWarningCode()).isEqualTo("INVALID_CBU");
         assertThat(warning.getWarningMessage()).isEqualTo("CBU length must be 22 digits");
     }
+
+    @Test
+    void fileProcessingOutcomeGettersAndSetters() {
+        FileProcessingOutcome outcome = new FileProcessingOutcome();
+        UUID fileId = UUID.randomUUID();
+        Instant now = Instant.now();
+
+        outcome.setFileId(fileId);
+        outcome.setFileName("transactions.txt");
+        outcome.setStatus(FileStatus.COMPLETED);
+        outcome.setTotalRows(500);
+        outcome.setSuccessRows(498);
+        outcome.setFailedRows(2);
+        outcome.setFlaggedCount(3);
+        outcome.setProcessedAt(now);
+        outcome.setErrorMessage(null);
+
+        assertThat(outcome.getFileId()).isEqualTo(fileId);
+        assertThat(outcome.getFileName()).isEqualTo("transactions.txt");
+        assertThat(outcome.getStatus()).isEqualTo(FileStatus.COMPLETED);
+        assertThat(outcome.getTotalRows()).isEqualTo(500);
+        assertThat(outcome.getSuccessRows()).isEqualTo(498);
+        assertThat(outcome.getFailedRows()).isEqualTo(2);
+        assertThat(outcome.getFlaggedCount()).isEqualTo(3);
+        assertThat(outcome.getProcessedAt()).isEqualTo(now);
+        assertThat(outcome.getErrorMessage()).isNull();
+    }
 }
