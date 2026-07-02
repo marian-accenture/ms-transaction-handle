@@ -3,10 +3,15 @@ package com.bank.ingestion.application;
 import com.bank.ingestion.application.dto.FileIngestionResult;
 import com.bank.ingestion.application.dto.ParsedRow;
 import com.bank.ingestion.application.dto.RowProcessingResult;
+import com.bank.ingestion.application.service.FileValidationApplicationService;
 import com.bank.ingestion.application.usecase.FileIngestionUseCaseImpl;
+import com.bank.ingestion.domain.model.FileFormat;
 import com.bank.ingestion.domain.model.FileStatus;
+import com.bank.ingestion.domain.model.IngestionSummary;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -86,7 +91,33 @@ class ApplicationLayerTest {
 
     @Test
     void fileIngestionUseCaseImplCanBeInstantiated() {
-        assertThat(new FileIngestionUseCaseImpl()).isNotNull();
+        FileValidationApplicationService validationService = (filePath, checksum, expectedLineLength, errorDirectory) ->
+            new FileValidationApplicationService.ValidationResult(true, 1, List.of());
+        assertThat(new FileIngestionUseCaseImpl(validationService)).isNotNull();
+        }
+
+        @Test
+        void ingestReturnsFailedWhenValidationServiceReportsErrors() {
+        FileValidationApplicationService validationService = (filePath, checksum, expectedLineLength, errorDirectory) ->
+            new FileValidationApplicationService.ValidationResult(
+                false,
+                2,
+                List.of(new FileValidationApplicationService.ValidationError(1, "CHECKSUM_MISMATCH", "invalid"))
+            );
+
+        FileIngestionUseCaseImpl useCase = new FileIngestionUseCaseImpl(validationService);
+        IngestionSummary summary = useCase.ingest(
+            UUID.randomUUID(),
+            Path.of("file.txt"),
+            "file.txt",
+            FileFormat.TXT,
+            "tester",
+            "checksum"
+        );
+
+        assertThat(summary.getStatus()).isEqualTo(FileStatus.FAILED);
+        assertThat(summary.getTotalRows()).isEqualTo(2);
+        assertThat(summary.getFailedRows()).isEqualTo(1);
     }
 }
 
