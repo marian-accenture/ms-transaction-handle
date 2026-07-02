@@ -34,6 +34,30 @@ spring:
     jdbc:
       initialize-schema: never
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ingestion-svc
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.bank.commons.event
+        spring.json.value.default.type: com.bank.commons.event.FileReadyEvent
+        spring.json.use.type.headers: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 1
+        spring.json.add.type.headers: false
+    listener:
+      ack-mode: MANUAL_IMMEDIATE
+
 app:
   ingestion:
     max-file-size-bytes: 524288000   # 500 MB
@@ -42,3 +66,8 @@ app:
       chunk-size: 500
       retry-attempts: 3
       retry-backoff-ms: 2000
+    kafka:
+      file-ready-topic: transaction.file.ready
+      file-processed-topic: transaction.file.processed
+      consumer-group: ingestion-svc
+      idempotency-ttl-hours: 24
