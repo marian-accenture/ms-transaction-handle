@@ -24,7 +24,7 @@ public class FileIngestionUseCaseImpl implements FileIngestionUseCase {
 
     @Override
     public IngestionSummary ingest(UUID fileId, Path filePath, String fileName,
-                                   FileFormat fileFormat, String uploadedBy) {
+                                   FileFormat fileFormat, String uploadedBy, String checksum) {
         Objects.requireNonNull(fileId, "fileId must not be null");
         Objects.requireNonNull(filePath, "filePath must not be null");
         Objects.requireNonNull(fileName, "fileName must not be null");

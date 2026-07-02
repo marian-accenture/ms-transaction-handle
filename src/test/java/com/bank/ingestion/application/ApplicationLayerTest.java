@@ -114,7 +114,7 @@ class ApplicationLayerTest {
         UUID fileId = UUID.randomUUID();
         Path filePath = Path.of("sample.json");
 
-        IngestionSummary summary = useCase.ingest(fileId, filePath, "sample.json", FileFormat.JSON, "tester");
+        IngestionSummary summary = useCase.ingest(fileId, filePath, "sample.json", FileFormat.JSON, "tester", "checksum");
 
         assertThat(capturedPath.get()).isEqualTo(filePath);
         assertThat(summary.getFileId()).isEqualTo(fileId);

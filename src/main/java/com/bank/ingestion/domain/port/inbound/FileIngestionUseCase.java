@@ -9,5 +9,5 @@ import java.util.UUID;
 public interface FileIngestionUseCase {
 
     IngestionSummary ingest(UUID fileId, Path filePath, String fileName,
-                            FileFormat fileFormat, String uploadedBy);
+                            FileFormat fileFormat, String uploadedBy, String checksum);
 }
