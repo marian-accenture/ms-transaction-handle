@@ -25,7 +25,9 @@ class HexagonalArchitectureTest {
                     .should().dependOnClassesThat()
                     .resideInAnyPackage(
                             "org.springframework..",
-                            "jakarta.persistence.."
+                            "jakarta.persistence..",
+                            "org.apache.kafka..",
+                            "com.mongodb.."
                     )
                     .because("the domain must be framework-agnostic");
 
@@ -56,4 +58,17 @@ class HexagonalArchitectureTest {
                     .should().dependOnClassesThat()
                     .resideInAPackage("..adapter..")
                     .because("application use-cases must be decoupled from framework adapters");
+
+    /**
+     * Rule 4 — Adapter isolation.
+     * Inbound adapters (e.g. the Kafka listener) must go through domain ports,
+     * never call outbound adapters (e.g. the Kafka publisher) directly.
+     */
+    @ArchTest
+    static final ArchRule adaptersDoNotDependOnEachOther =
+            noClasses()
+                    .that().resideInAPackage("..adapter.inbound..")
+                    .should().dependOnClassesThat()
+                    .resideInAPackage("..adapter.outbound..")
+                    .because("inbound adapters must depend on outbound behavior only through domain ports");
 }
