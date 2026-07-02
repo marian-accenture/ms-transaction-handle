@@ -8,11 +8,12 @@ import com.bank.ingestion.application.usecase.FileIngestionUseCaseImpl;
 import com.bank.ingestion.domain.model.FileFormat;
 import com.bank.ingestion.domain.model.FileStatus;
 import com.bank.ingestion.domain.model.IngestionSummary;
+import com.bank.ingestion.domain.port.outbound.FileParserResolver;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
-import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -91,33 +92,37 @@ class ApplicationLayerTest {
 
     @Test
     void fileIngestionUseCaseImplCanBeInstantiated() {
-        FileValidationApplicationService validationService = (filePath, checksum, expectedLineLength, errorDirectory) ->
-            new FileValidationApplicationService.ValidationResult(true, 1, List.of());
-        assertThat(new FileIngestionUseCaseImpl(validationService)).isNotNull();
-        }
+        FileParserResolver fileParserResolver = new FileParserResolver() {
+            @Override
+            public void ensureSupported(Path filePath) {
+                // no-op for constructor test
+            }
+        };
+        assertThat(new FileIngestionUseCaseImpl(fileParserResolver)).isNotNull();
+    }
 
-        @Test
-        void ingestReturnsFailedWhenValidationServiceReportsErrors() {
-        FileValidationApplicationService validationService = (filePath, checksum, expectedLineLength, errorDirectory) ->
-            new FileValidationApplicationService.ValidationResult(
-                false,
-                2,
-                List.of(new FileValidationApplicationService.ValidationError(1, "CHECKSUM_MISMATCH", "invalid"))
-            );
+    @Test
+    void ingestValidatesParserSupportAndReturnsProcessingSummary() {
+        AtomicReference<Path> capturedPath = new AtomicReference<>();
+        FileParserResolver fileParserResolver = new FileParserResolver() {
+            @Override
+            public void ensureSupported(Path filePath) {
+                capturedPath.set(filePath);
+            }
+        };
 
-        FileIngestionUseCaseImpl useCase = new FileIngestionUseCaseImpl(validationService);
-        IngestionSummary summary = useCase.ingest(
-            UUID.randomUUID(),
-            Path.of("file.txt"),
-            "file.txt",
-            FileFormat.TXT,
-            "tester",
-            "checksum"
-        );
+        FileIngestionUseCaseImpl useCase = new FileIngestionUseCaseImpl(fileParserResolver);
+        UUID fileId = UUID.randomUUID();
+        Path filePath = Path.of("sample.json");
 
-        assertThat(summary.getStatus()).isEqualTo(FileStatus.FAILED);
-        assertThat(summary.getTotalRows()).isEqualTo(2);
-        assertThat(summary.getFailedRows()).isEqualTo(1);
+        IngestionSummary summary = useCase.ingest(fileId, filePath, "sample.json", FileFormat.JSON, "tester");
+
+        assertThat(capturedPath.get()).isEqualTo(filePath);
+        assertThat(summary.getFileId()).isEqualTo(fileId);
+        assertThat(summary.getStatus()).isEqualTo(FileStatus.PROCESSING);
+        assertThat(summary.getTotalRows()).isZero();
+        assertThat(summary.getSuccessRows()).isZero();
+        assertThat(summary.getFailedRows()).isZero();
     }
 }
 
