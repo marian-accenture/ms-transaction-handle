@@ -3,6 +3,7 @@ package com.bank.ingestion.application;
 import com.bank.ingestion.application.dto.FileIngestionResult;
 import com.bank.ingestion.application.dto.ParsedRow;
 import com.bank.ingestion.application.dto.RowProcessingResult;
+import com.bank.ingestion.application.service.FileValidationApplicationService;
 import com.bank.ingestion.application.usecase.FileIngestionUseCaseImpl;
 import com.bank.ingestion.domain.model.FileFormat;
 import com.bank.ingestion.domain.model.FileStatus;
