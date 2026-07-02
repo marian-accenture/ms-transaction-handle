@@ -1,16 +1,27 @@
 package com.bank.ingestion.application;
 
 import com.bank.ingestion.application.dto.FileIngestionResult;
-import com.bank.ingestion.application.dto.ParsedRow;
 import com.bank.ingestion.application.dto.RowProcessingResult;
+import com.bank.ingestion.application.service.FileValidationApplicationService;
 import com.bank.ingestion.application.usecase.FileIngestionUseCaseImpl;
+import com.bank.ingestion.domain.model.Account;
 import com.bank.ingestion.domain.model.FileFormat;
 import com.bank.ingestion.domain.model.FileStatus;
+import com.bank.ingestion.domain.model.IngestedFile;
 import com.bank.ingestion.domain.model.IngestionSummary;
+import com.bank.ingestion.domain.model.ParsedRow;
+import com.bank.ingestion.domain.model.Transaction;
+import com.bank.ingestion.domain.port.outbound.FileParsingException;
+import com.bank.ingestion.domain.port.outbound.AccountRepository;
+import com.bank.ingestion.domain.port.outbound.FileAuditRepository;
 import com.bank.ingestion.domain.port.outbound.FileParserResolver;
+import com.bank.ingestion.domain.port.outbound.IngestedFileRepository;
+import com.bank.ingestion.domain.port.outbound.TransactionRepository;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -20,7 +31,7 @@ class ApplicationLayerTest {
 
     @Test
     void parsedRowGettersAndSetters() {
-        ParsedRow row = new ParsedRow();
+        com.bank.ingestion.application.dto.ParsedRow row = new com.bank.ingestion.application.dto.ParsedRow();
         row.setRecType("D");
         row.setExternalRef("EXT-001");
         row.setAmountCents("10000");
@@ -38,7 +49,7 @@ class ApplicationLayerTest {
 
     @Test
     void parsedRowRemainingFields() {
-        ParsedRow row = new ParsedRow();
+        com.bank.ingestion.application.dto.ParsedRow row = new com.bank.ingestion.application.dto.ParsedRow();
         row.setTransactionAt("20240101120000");
         row.setType("DEBIT");
         row.setStatus("PENDING");
@@ -96,21 +107,45 @@ class ApplicationLayerTest {
             public void ensureSupported(Path filePath) {
                 // no-op for constructor test
             }
+
+            @Override
+            public List<ParsedRow> parse(Path filePath, UUID fileId) throws FileParsingException {
+                return List.of();
+            }
         };
-        assertThat(new FileIngestionUseCaseImpl(fileParserResolver)).isNotNull();
+        assertThat(new FileIngestionUseCaseImpl(
+                fileParserResolver,
+                (filePath, checksum, expectedLineLength, errorDirectory) -> new FileValidationApplicationService.ValidationResult(true, 0, List.of()),
+                new NoOpFileAuditRepository(),
+                new InMemoryIngestedFileRepository(),
+                new InMemoryTransactionRepository(),
+                new InMemoryAccountRepository()
+        )).isNotNull();
     }
 
     @Test
-    void ingestValidatesParserSupportAndReturnsProcessingSummary() {
+    void ingestIntegratesValidationAndReturnsCompletedSummary() {
         AtomicReference<Path> capturedPath = new AtomicReference<>();
         FileParserResolver fileParserResolver = new FileParserResolver() {
             @Override
             public void ensureSupported(Path filePath) {
                 capturedPath.set(filePath);
             }
+
+            @Override
+            public List<ParsedRow> parse(Path filePath, UUID fileId) {
+                return List.of();
+            }
         };
 
-        FileIngestionUseCaseImpl useCase = new FileIngestionUseCaseImpl(fileParserResolver);
+        FileIngestionUseCaseImpl useCase = new FileIngestionUseCaseImpl(
+                fileParserResolver,
+                (filePath, checksum, expectedLineLength, errorDirectory) -> new FileValidationApplicationService.ValidationResult(true, 0, List.of()),
+                new NoOpFileAuditRepository(),
+                new InMemoryIngestedFileRepository(),
+                new InMemoryTransactionRepository(),
+                new InMemoryAccountRepository()
+        );
         UUID fileId = UUID.randomUUID();
         Path filePath = Path.of("sample.json");
 
@@ -118,10 +153,82 @@ class ApplicationLayerTest {
 
         assertThat(capturedPath.get()).isEqualTo(filePath);
         assertThat(summary.getFileId()).isEqualTo(fileId);
-        assertThat(summary.getStatus()).isEqualTo(FileStatus.PROCESSING);
+        assertThat(summary.getStatus()).isEqualTo(FileStatus.COMPLETED);
         assertThat(summary.getTotalRows()).isZero();
         assertThat(summary.getSuccessRows()).isZero();
         assertThat(summary.getFailedRows()).isZero();
+    }
+
+    private static final class NoOpFileAuditRepository implements FileAuditRepository {
+
+        @Override
+        public void logProcessingStart(UUID fileId, String fileName) {}
+
+        @Override
+        public void logProcessingComplete(UUID fileId, int successRows, int failedRows) {}
+
+        @Override
+        public void logProcessingError(UUID fileId, String errorMessage) {}
+    }
+
+    private static final class InMemoryIngestedFileRepository implements IngestedFileRepository {
+
+        @Override
+        public IngestedFile save(IngestedFile ingestedFile) {
+            return ingestedFile;
+        }
+
+        @Override
+        public Optional<IngestedFile> findById(UUID id) {
+            return Optional.empty();
+        }
+
+        @Override
+        public boolean existsByChecksum(String checksum) {
+            return false;
+        }
+
+        @Override
+        public void updateStatus(UUID id, FileStatus status) {}
+    }
+
+    private static final class InMemoryTransactionRepository implements TransactionRepository {
+
+        @Override
+        public Transaction save(Transaction transaction) {
+            return transaction;
+        }
+
+        @Override
+        public List<Transaction> saveAll(List<Transaction> transactions) {
+            return transactions;
+        }
+
+        @Override
+        public boolean existsByExternalRef(String externalRef) {
+            return false;
+        }
+    }
+
+    private static final class InMemoryAccountRepository implements AccountRepository {
+
+        @Override
+        public Account save(Account account) {
+            if (account.getId() == null) {
+                account.setId(UUID.randomUUID());
+            }
+            return account;
+        }
+
+        @Override
+        public Optional<Account> findByCbu(String cbu) {
+            return Optional.empty();
+        }
+
+        @Override
+        public boolean existsByCbu(String cbu) {
+            return false;
+        }
     }
 }
 

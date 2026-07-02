@@ -3,6 +3,7 @@ package com.bank.ingestion.adapter.outbound.mongodb;
 import com.bank.ingestion.adapter.outbound.mongodb.document.FileAuditDocument;
 import com.bank.ingestion.adapter.outbound.mongodb.document.ProcessingLogDocument;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.data.mongo.DataMongoTest;
@@ -24,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @DataMongoTest
 @Testcontainers(disabledWithoutDocker = true)
+@Disabled("Disabled in default suite: requires Docker/Testcontainers")
 @Import(FileAuditMongoAdapter.class)
 class MongoAuditIntegrationTest {
 

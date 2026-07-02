@@ -88,8 +88,18 @@ public class TransactionEntity {
     public void setBenefactor(AccountEntity benefactor) { this.benefactor = benefactor; }
     public AccountEntity getBeneficiary() { return beneficiary; }
     public void setBeneficiary(AccountEntity beneficiary) { this.beneficiary = beneficiary; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
     public boolean isFlagged() { return flagged; }
     public void setFlagged(boolean flagged) { this.flagged = flagged; }
     public IngestedFileEntity getFile() { return file; }
     public void setFile(IngestedFileEntity file) { this.file = file; }
+    public String getCreatedBy() { return createdBy; }
+    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
+    public String getFlagReason() { return flagReason; }
+    public void setFlagReason(String flagReason) { this.flagReason = flagReason; }
+    public Instant getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
 }
