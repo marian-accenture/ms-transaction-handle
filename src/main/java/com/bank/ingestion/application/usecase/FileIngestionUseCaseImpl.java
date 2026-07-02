@@ -1,5 +1,6 @@
 package com.bank.ingestion.application.usecase;
 
+import com.bank.ingestion.application.service.FileValidationApplicationService;
 import com.bank.ingestion.domain.model.FileFormat;
 import com.bank.ingestion.domain.model.FileStatus;
 import com.bank.ingestion.domain.model.IngestionSummary;
