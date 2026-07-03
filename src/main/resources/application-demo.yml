@@ -1,0 +1,32 @@
+spring:
+  config:
+    activate:
+      on-profile: demo
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        default_schema: BANKING
+    show-sql: true
+
+  flyway:
+    enabled: false
+
+  datasource:
+    url: ${H2_URL:jdbc:h2:mem:banking;MODE=PostgreSQL;INIT=CREATE SCHEMA IF NOT EXISTS BANKING\;SET SCHEMA BANKING;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${H2_USER:sa}
+    password: ${H2_PASSWORD:}
+
+app:
+  ingestion:
+    kafka:
+      # Using mock publisher in demo (do NOT activate the 'kafka' profile)
+      file-ready-topic: transaction.file.ready
+      file-processed-topic: transaction.file.processed
+
+logging:
+  level:
+    root: INFO
