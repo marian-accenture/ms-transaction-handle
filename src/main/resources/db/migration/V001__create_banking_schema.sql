@@ -6,7 +6,7 @@ CREATE SCHEMA IF NOT EXISTS banking;
 -- accounts
 -- -----------------------------------------------------------------------
 CREATE TABLE banking.accounts (
-    id               UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
+    id               UUID         PRIMARY KEY DEFAULT RANDOM_UUID(),
     account_number   VARCHAR(20)  UNIQUE,
     cbu              VARCHAR(22)  NOT NULL UNIQUE,
     cuit             VARCHAR(11)  NOT NULL UNIQUE,
@@ -18,8 +18,8 @@ CREATE TABLE banking.accounts (
     branch_code      VARCHAR(10),
     default_currency CHAR(3),
     is_active        BOOLEAN      NOT NULL DEFAULT true,
-    created_at       TIMESTAMPTZ  NOT NULL DEFAULT now(),
-    updated_at       TIMESTAMPTZ  NOT NULL DEFAULT now()
+    created_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- -----------------------------------------------------------------------
@@ -36,42 +36,42 @@ CREATE TABLE banking.ingested_files (
     success_rows     INT,
     failed_rows      INT,
     uploaded_by      VARCHAR(30),
-    uploaded_at      TIMESTAMPTZ,
-    processed_at     TIMESTAMPTZ
+    uploaded_at      TIMESTAMP,
+    processed_at     TIMESTAMP
 );
 
 -- -----------------------------------------------------------------------
 -- transactions
 -- -----------------------------------------------------------------------
 CREATE TABLE banking.transactions (
-    id               UUID           PRIMARY KEY DEFAULT gen_random_uuid(),
+    id               UUID           PRIMARY KEY DEFAULT RANDOM_UUID(),
     external_ref     VARCHAR(30)    NOT NULL UNIQUE,
-    transaction_at   TIMESTAMPTZ    NOT NULL,
-    ingested_at      TIMESTAMPTZ    NOT NULL,
+    transaction_at   TIMESTAMP      NOT NULL,
+    ingested_at      TIMESTAMP      NOT NULL,
     type             VARCHAR(10)    NOT NULL,
     status           VARCHAR(10)    NOT NULL,
     amount           NUMERIC(19, 0) NOT NULL,
     currency         CHAR(3)        NOT NULL,
     benefactor_id    UUID           NOT NULL REFERENCES banking.accounts(id),
     beneficiary_id   UUID           NOT NULL REFERENCES banking.accounts(id),
-    description      TEXT,
+    description      VARCHAR(1000),
     file_id          UUID           NOT NULL REFERENCES banking.ingested_files(id),
     created_by       VARCHAR(30),
     flagged          BOOLEAN        NOT NULL DEFAULT false,
-    flag_reason      TEXT,
-    created_at       TIMESTAMPTZ    NOT NULL DEFAULT now(),
-    updated_at       TIMESTAMPTZ    NOT NULL DEFAULT now()
+    flag_reason      VARCHAR(1000),
+    created_at       TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at       TIMESTAMP      NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- -----------------------------------------------------------------------
 -- transaction_validation_warnings
 -- -----------------------------------------------------------------------
 CREATE TABLE banking.transaction_validation_warnings (
-    id             UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    id             UUID        PRIMARY KEY DEFAULT RANDOM_UUID(),
     transaction_id UUID        REFERENCES banking.transactions(id),
     warning_code   VARCHAR(50) NOT NULL,
-    warning_message TEXT,
-    created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+    warning_message VARCHAR(1000),
+    created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- -----------------------------------------------------------------------
@@ -91,5 +91,5 @@ CREATE INDEX idx_tx_ingested_at    ON banking.transactions(ingested_at);
 -- App 2: file filter
 CREATE INDEX idx_tx_file_id        ON banking.transactions(file_id);
 
--- Flagged filter (partial index)
-CREATE INDEX idx_tx_flagged        ON banking.transactions(flagged) WHERE flagged = true;
+-- Flagged filter
+CREATE INDEX idx_tx_flagged        ON banking.transactions(flagged);

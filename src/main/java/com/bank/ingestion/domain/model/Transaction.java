@@ -13,6 +13,10 @@ public class Transaction {
     private long amountCents;
     private String currency;
     private boolean flagged;
+    private UUID benefactorAccountId;
+    private UUID beneficiaryAccountId;
+    private String description;
+    private String createdBy;
     private UUID fileId;
 
     public UUID getId() { return id; }
@@ -38,6 +42,18 @@ public class Transaction {
 
     public boolean isFlagged() { return flagged; }
     public void setFlagged(boolean flagged) { this.flagged = flagged; }
+
+    public UUID getBenefactorAccountId() { return benefactorAccountId; }
+    public void setBenefactorAccountId(UUID benefactorAccountId) { this.benefactorAccountId = benefactorAccountId; }
+
+    public UUID getBeneficiaryAccountId() { return beneficiaryAccountId; }
+    public void setBeneficiaryAccountId(UUID beneficiaryAccountId) { this.beneficiaryAccountId = beneficiaryAccountId; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public String getCreatedBy() { return createdBy; }
+    public void setCreatedBy(String createdBy) { this.createdBy = createdBy; }
 
     public UUID getFileId() { return fileId; }
     public void setFileId(UUID fileId) { this.fileId = fileId; }

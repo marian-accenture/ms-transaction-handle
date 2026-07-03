@@ -2,12 +2,15 @@ package com.bank.ingestion.adapter.file;
 
 import com.bank.ingestion.adapter.file.parser.FileParserStrategy;
 import com.bank.ingestion.adapter.file.parser.UnsupportedFormatException;
+import com.bank.ingestion.domain.model.ParsedRow;
 import com.bank.ingestion.domain.model.FileFormat;
+import com.bank.ingestion.domain.port.outbound.FileParsingException;
 import com.bank.ingestion.domain.port.outbound.FileParserResolver;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -38,6 +41,11 @@ public class FileParserFactory implements FileParserResolver {
     @Override
     public void ensureSupported(Path filePath) {
         getParser(filePath);
+    }
+
+    @Override
+    public List<ParsedRow> parse(Path filePath, UUID fileId) throws FileParsingException {
+        return getParser(filePath).parse(filePath, fileId);
     }
 
     private FileFormat resolveFormat(Path filePath) {
