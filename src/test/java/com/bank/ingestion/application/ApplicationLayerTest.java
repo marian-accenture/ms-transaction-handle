@@ -8,7 +8,7 @@ import com.bank.ingestion.domain.model.Account;
 import com.bank.ingestion.domain.model.FileFormat;
 import com.bank.ingestion.domain.model.FileStatus;
 import com.bank.ingestion.domain.model.IngestedFile;
-import com.bank.ingestion.domain.model.IngestionSummary;
+import com.bank.ingestion.domain.model.FileProcessingOutcome;
 import com.bank.ingestion.domain.model.ParsedRow;
 import com.bank.ingestion.domain.model.Transaction;
 import com.bank.ingestion.domain.port.outbound.FileParsingException;
@@ -149,14 +149,15 @@ class ApplicationLayerTest {
         UUID fileId = UUID.randomUUID();
         Path filePath = Path.of("sample.json");
 
-        IngestionSummary summary = useCase.ingest(fileId, filePath, "sample.json", FileFormat.JSON, "tester", "checksum");
+        FileProcessingOutcome outcome = useCase.ingest(fileId, filePath, "sample.json", FileFormat.JSON, "tester", "checksum");
 
         assertThat(capturedPath.get()).isEqualTo(filePath);
-        assertThat(summary.getFileId()).isEqualTo(fileId);
-        assertThat(summary.getStatus()).isEqualTo(FileStatus.COMPLETED);
-        assertThat(summary.getTotalRows()).isZero();
-        assertThat(summary.getSuccessRows()).isZero();
-        assertThat(summary.getFailedRows()).isZero();
+        assertThat(outcome.getFileId()).isEqualTo(fileId);
+        assertThat(outcome.getFileName()).isEqualTo("sample.json");
+        assertThat(outcome.getStatus()).isEqualTo(FileStatus.COMPLETED);
+        assertThat(outcome.getTotalRows()).isZero();
+        assertThat(outcome.getSuccessRows()).isZero();
+        assertThat(outcome.getFailedRows()).isZero();
     }
 
     private static final class NoOpFileAuditRepository implements FileAuditRepository {

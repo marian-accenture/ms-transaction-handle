@@ -4,8 +4,8 @@ import com.bank.ingestion.application.service.FileValidationApplicationService;
 import com.bank.ingestion.application.usecase.FileIngestionUseCaseImpl;
 import com.bank.ingestion.domain.model.Account;
 import com.bank.ingestion.domain.model.FileFormat;
+import com.bank.ingestion.domain.model.FileProcessingOutcome;
 import com.bank.ingestion.domain.model.FileStatus;
-import com.bank.ingestion.domain.model.IngestionSummary;
 import com.bank.ingestion.domain.model.ParsedRow;
 import com.bank.ingestion.domain.port.outbound.AccountRepository;
 import com.bank.ingestion.domain.port.outbound.FileAuditRepository;
@@ -88,11 +88,11 @@ class FileIngestionUseCaseImplTest {
     when(transactionRepository.saveAll(any())).thenAnswer(invocation -> invocation.getArgument(0));
     when(ingestedFileRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        IngestionSummary summary = useCase.ingest(
+        FileProcessingOutcome outcome = useCase.ingest(
                 fileId,
                 filePath,
-        "ok.txt",
-        FileFormat.TXT,
+            "ok.txt",
+            FileFormat.TXT,
                 "tester",
                 "checksum-ok"
         );
@@ -100,11 +100,13 @@ class FileIngestionUseCaseImplTest {
         verify(fileParserResolver).ensureSupported(filePath);
     verify(fileAuditRepository).logProcessingStart(fileId, "ok.txt");
     verify(fileAuditRepository).logProcessingComplete(fileId, 1, 0);
-        assertThat(summary.getFileId()).isEqualTo(fileId);
-    assertThat(summary.getStatus()).isEqualTo(FileStatus.COMPLETED);
-    assertThat(summary.getTotalRows()).isEqualTo(1);
-    assertThat(summary.getSuccessRows()).isEqualTo(1);
-        assertThat(summary.getFailedRows()).isEqualTo(0);
+        assertThat(outcome.getFileId()).isEqualTo(fileId);
+        assertThat(outcome.getFileName()).isEqualTo("ok.txt");
+        assertThat(outcome.getStatus()).isEqualTo(FileStatus.COMPLETED);
+        assertThat(outcome.getTotalRows()).isEqualTo(1);
+        assertThat(outcome.getSuccessRows()).isEqualTo(1);
+        assertThat(outcome.getFailedRows()).isEqualTo(0);
+        assertThat(outcome.getFlaggedCount()).isZero();
     }
 
     @Test
@@ -119,7 +121,7 @@ class FileIngestionUseCaseImplTest {
         ));
     when(ingestedFileRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-    IngestionSummary summary = useCase.ingest(
+    FileProcessingOutcome outcome = useCase.ingest(
                 UUID.randomUUID(),
                 filePath,
                 "delegation.txt",
@@ -130,9 +132,10 @@ class FileIngestionUseCaseImplTest {
 
     ArgumentCaptor<String> errorMessageCaptor = ArgumentCaptor.forClass(String.class);
     verify(fileAuditRepository).logProcessingError(any(), errorMessageCaptor.capture());
-    assertThat(summary.getStatus()).isEqualTo(FileStatus.FAILED);
-    assertThat(summary.getTotalRows()).isEqualTo(2);
-    assertThat(summary.getFailedRows()).isEqualTo(1);
+    assertThat(outcome.getStatus()).isEqualTo(FileStatus.FAILED);
+    assertThat(outcome.getTotalRows()).isEqualTo(2);
+    assertThat(outcome.getFailedRows()).isEqualTo(1);
+    assertThat(outcome.getErrorMessage()).isEqualTo("bad length");
     assertThat(errorMessageCaptor.getValue()).isEqualTo("bad length");
     }
 }

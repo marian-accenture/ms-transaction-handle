@@ -1,6 +1,12 @@
-# Overrides for test profile — Testcontainers provides real datasource/MongoDB.
-# Use @ServiceConnection on container declarations or @DynamicPropertySource to inject URLs.
+# Overrides for test profile.
+# Uses in-memory H2 for relational persistence and embedded Mongo for audit repositories.
 spring:
+  datasource:
+    url: jdbc:h2:mem:banking-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
   mongodb:
     embedded:
       version: 7.0.14
@@ -8,6 +14,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        default_schema: banking
     show-sql: true
 
   flyway:

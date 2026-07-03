@@ -4,8 +4,8 @@ import com.bank.ingestion.application.service.FileValidationApplicationService;
 import com.bank.ingestion.domain.model.Account;
 import com.bank.ingestion.domain.model.FileFormat;
 import com.bank.ingestion.domain.model.FileStatus;
+import com.bank.ingestion.domain.model.FileProcessingOutcome;
 import com.bank.ingestion.domain.model.IngestedFile;
-import com.bank.ingestion.domain.model.IngestionSummary;
 import com.bank.ingestion.domain.model.ParsedRow;
 import com.bank.ingestion.domain.model.Transaction;
 import com.bank.ingestion.domain.model.TransactionStatus;
@@ -62,20 +62,22 @@ public class FileIngestionUseCaseImpl implements FileIngestionUseCase {
     }
 
     @Override
-    public IngestionSummary ingest(UUID fileId, Path filePath, String fileName,
-                                   FileFormat fileFormat, String uploadedBy, String checksum) {
+    public FileProcessingOutcome ingest(UUID fileId, Path filePath, String fileName,
+                                        FileFormat fileFormat, String uploadedBy, String checksum) {
         Objects.requireNonNull(fileId, "fileId must not be null");
         Objects.requireNonNull(filePath, "filePath must not be null");
         Objects.requireNonNull(fileName, "fileName must not be null");
         Objects.requireNonNull(uploadedBy, "uploadedBy must not be null");
 
-        IngestionSummary summary = new IngestionSummary();
-        summary.setFileId(fileId);
+        FileProcessingOutcome outcome = new FileProcessingOutcome();
+        outcome.setFileId(fileId);
+        outcome.setFileName(fileName);
 
         if (checksum != null && !checksum.isBlank() && ingestedFileRepository.existsByChecksum(checksum)) {
-            summary.setStatus(FileStatus.DUPLICATE);
+            outcome.setStatus(FileStatus.DUPLICATE);
+            outcome.setProcessedAt(Instant.now());
             fileAuditRepository.logProcessingError(fileId, "Duplicate file checksum: " + checksum);
-            return summary;
+            return outcome;
         }
 
         fileAuditRepository.logProcessingStart(fileId, fileName);
@@ -96,12 +98,14 @@ public class FileIngestionUseCaseImpl implements FileIngestionUseCase {
                 ingestedFile.setProcessedAt(Instant.now());
                 ingestedFileRepository.save(ingestedFile);
 
-                summary.setStatus(FileStatus.FAILED);
-                summary.setTotalRows(validationResult.detailRows());
-                summary.setSuccessRows(0);
-                summary.setFailedRows(Math.max(1, validationResult.errors().size()));
+                outcome.setStatus(FileStatus.FAILED);
+                outcome.setTotalRows(validationResult.detailRows());
+                outcome.setSuccessRows(0);
+                outcome.setFailedRows(Math.max(1, validationResult.errors().size()));
+                outcome.setErrorMessage(firstErrorMessage(validationResult));
+                outcome.setProcessedAt(Instant.now());
                 fileAuditRepository.logProcessingError(fileId, firstErrorMessage(validationResult));
-                return summary;
+                return outcome;
             }
 
             ingestedFile.setStatus(FileStatus.PROCESSING);
@@ -110,8 +114,12 @@ public class FileIngestionUseCaseImpl implements FileIngestionUseCase {
             List<ParsedRow> parsedRows = fileParserResolver.parse(filePath, fileId);
             List<Transaction> transactions = new ArrayList<>();
             int failedRows = 0;
+            int flaggedCount = 0;
 
             for (ParsedRow parsedRow : parsedRows) {
+                if ("Y".equalsIgnoreCase(parsedRow.getFlagged())) {
+                    flaggedCount++;
+                }
                 if (transactionRepository.existsByExternalRef(parsedRow.getExternalRef())) {
                     failedRows++;
                     continue;
@@ -140,12 +148,14 @@ public class FileIngestionUseCaseImpl implements FileIngestionUseCase {
             ingestedFile.setProcessedAt(Instant.now());
             ingestedFileRepository.save(ingestedFile);
 
-            summary.setStatus(failedRows == 0 ? FileStatus.COMPLETED : FileStatus.PROCESSING);
-            summary.setTotalRows(totalRows);
-            summary.setSuccessRows(successRows);
-            summary.setFailedRows(failedRows);
+            outcome.setStatus(failedRows == 0 ? FileStatus.COMPLETED : FileStatus.PROCESSING);
+            outcome.setTotalRows(totalRows);
+            outcome.setSuccessRows(successRows);
+            outcome.setFailedRows(failedRows);
+            outcome.setFlaggedCount(flaggedCount);
+            outcome.setProcessedAt(Instant.now());
             fileAuditRepository.logProcessingComplete(fileId, successRows, failedRows);
-            return summary;
+            return outcome;
         } catch (FileParsingException | RuntimeException ex) {
             IngestedFile ingestedFile = buildIngestedFile(fileId, filePath, fileName, fileFormat, uploadedBy, checksum);
             ingestedFile.setStatus(FileStatus.FAILED);
@@ -153,11 +163,13 @@ public class FileIngestionUseCaseImpl implements FileIngestionUseCase {
             ingestedFileRepository.save(ingestedFile);
             fileAuditRepository.logProcessingError(fileId, ex.getMessage());
 
-            summary.setStatus(FileStatus.FAILED);
-            summary.setTotalRows(0);
-            summary.setSuccessRows(0);
-            summary.setFailedRows(1);
-            return summary;
+            outcome.setStatus(FileStatus.FAILED);
+            outcome.setTotalRows(0);
+            outcome.setSuccessRows(0);
+            outcome.setFailedRows(1);
+            outcome.setErrorMessage(ex.getMessage());
+            outcome.setProcessedAt(Instant.now());
+            return outcome;
         }
     }
 
