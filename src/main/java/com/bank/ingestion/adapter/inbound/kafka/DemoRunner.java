@@ -1,6 +1,9 @@
 package com.bank.ingestion.adapter.inbound.kafka;
 
 import com.bank.ingestion.adapter.inbound.kafka.dto.FileReadyEvent;
+import com.bank.ingestion.domain.model.FileProcessingOutcome;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -11,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.UUID;
@@ -18,6 +22,8 @@ import java.util.UUID;
 @Component
 @Profile("demo")
 public class DemoRunner implements CommandLineRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(DemoRunner.class);
 
     private final FileReadyKafkaMockHandler handler;
 
@@ -27,7 +33,9 @@ public class DemoRunner implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        System.out.println("Starting ingestion demo (profile=demo). Creating sample TXT file...");
+        Instant startedAt = Instant.now();
+        logBanner("DEMO FLOW START");
+        log.info("Step 1/4 - Build sample fixed-width TXT file");
         try {
             Path tempFile = Files.createTempFile("demo-sample-", ".txt");
 
@@ -60,11 +68,19 @@ public class DemoRunner implements CommandLineRunner {
                 String trailer = padRight("T", 300) + System.lineSeparator();
 
             String fileContent = header + dataLine + trailer;
-                Files.writeString(tempFile, fileContent, StandardCharsets.UTF_8);
-                String checksum = sha256(tempFile);
+            Files.writeString(tempFile, fileContent, StandardCharsets.UTF_8);
+            String checksum = sha256(tempFile);
+                 String shortChecksum = shorten(checksum, 12);
+
+            log.info("  File path      : {}", tempFile.toAbsolutePath());
+            log.info("  File size      : {} bytes", Files.size(tempFile));
+                 log.info("  File checksum  : {}", shortChecksum);
+                 log.debug("  File checksum (full): {}", checksum);
+
+                 UUID eventId = UUID.randomUUID();
 
             FileReadyEvent event = new FileReadyEvent(
-                   UUID.randomUUID(),
+                     eventId,
                    tempFile.toAbsolutePath().toString(),
                    tempFile.getFileName().toString(),
                    "txt",
@@ -75,18 +91,78 @@ public class DemoRunner implements CommandLineRunner {
                    Instant.now()
             );
 
-            System.out.println("Triggering FileReadyKafkaMockHandler with file: " + tempFile);
-            handler.handle(event);
-            System.out.println("Demo run completed. Check logs for mock Kafka publish and ingestion output.");
+            log.info("Step 2/4 - Trigger mock inbound event");
+            FileProcessingOutcome outcome = handler.handle(event);
+
+            log.info("Step 3/4 - Persisted outcome (quick view)");
+            log.info("  Status         : {}", outcome.getStatus());
+            log.info("  Rows           : total={} success={} failed={} flagged={}",
+                    safeInt(outcome.getTotalRows()),
+                    safeInt(outcome.getSuccessRows()),
+                    safeInt(outcome.getFailedRows()),
+                    safeInt(outcome.getFlaggedCount()));
+            log.info("  File id        : {}", shorten(String.valueOf(outcome.getFileId()), 8));
+            log.info("  Processed at   : {}", outcome.getProcessedAt());
+            if (outcome.getErrorMessage() != null && !outcome.getErrorMessage().isBlank()) {
+                log.warn("  Error message  : {}", outcome.getErrorMessage());
+            }
+
+            long elapsedMs = Duration.between(startedAt, Instant.now()).toMillis();
+            log.info("Step 4/4 - Demo finished in {} ms", elapsedMs);
+            logSummaryCard(eventId, outcome, elapsedMs);
+            logBanner("DEMO FLOW END");
 
         } catch (IOException | NoSuchAlgorithmException e) {
-            System.err.println("Failed to create demo sample file: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Demo failed while preparing sample file", e);
         } catch (Exception e) {
-            System.err.println("Demo execution error: " + e.getMessage());
-            e.printStackTrace();
+            log.error("Demo execution error", e);
         }
     }
+
+    private static int safeInt(Integer value) {
+        return value == null ? 0 : value;
+    }
+
+    private static String shorten(String value, int visibleChars) {
+        if (value == null || value.isBlank()) {
+            return "-";
+        }
+        if (value.length() <= visibleChars) {
+            return value;
+        }
+        return value.substring(0, visibleChars) + "...";
+    }
+
+    private void logSummaryCard(UUID eventId, FileProcessingOutcome outcome, long elapsedMs) {
+        String border = "+----------------------------------------------------------+";
+        log.info(border);
+        log.info("| DEMO SUMMARY                                             |");
+        log.info(border);
+        log.info("| Result         : {}", padCardValue(String.valueOf(outcome.getStatus())));
+        log.info("| Event Id       : {}", padCardValue(shorten(String.valueOf(eventId), 8)));
+        log.info("| File Id        : {}", padCardValue(shorten(String.valueOf(outcome.getFileId()), 8)));
+        log.info("| Rows           : total={} success={} failed={} flagged={}",
+                safeInt(outcome.getTotalRows()),
+                safeInt(outcome.getSuccessRows()),
+                safeInt(outcome.getFailedRows()),
+                safeInt(outcome.getFlaggedCount()));
+        log.info("| Audit (Mongo)  : {}", padCardValue("SIMULATED WRITE"));
+        log.info("| Event publish  : {}", padCardValue("MOCK PUBLISHED"));
+        log.info("| Elapsed        : {}", padCardValue(elapsedMs + " ms"));
+        log.info(border);
+    }
+
+    private static String padCardValue(String value) {
+        return String.format("%-36s|", value == null ? "-" : value);
+    }
+
+    private static void logBanner(String title) {
+        String border = "============================================================";
+        log.info(border);
+        log.info("{}", title);
+        log.info(border);
+    }
+
     private static String padRight(String s, int n) {
         if (s == null) {
             s = "";

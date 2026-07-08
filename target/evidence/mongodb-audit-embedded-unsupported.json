@@ -1,0 +1,26 @@
+{
+  "fileUpload": {
+    "id": "336bbaa9-7f4d-4309-83ad-6bbb6b09f57b",
+    "fileName": "transactions.xml",
+    "status": "FAILED",
+    "successRows": 0,
+    "failedRows": 0,
+    "errorMessage": "Unsupported file format for file: transactions.xml",
+    "startedAt": "2026-07-03T15:54:28.641Z",
+    "completedAt": "2026-07-03T15:54:28.648Z"
+  },
+  "processingLogs": [
+    {
+      "timestamp": "2026-07-03T15:54:28.644Z",
+      "level": "INFO",
+      "phase": "INGEST",
+      "message": "Processing started for file transactions.xml"
+    },
+    {
+      "timestamp": "2026-07-03T15:54:28.650Z",
+      "level": "ERROR",
+      "phase": "INGEST",
+      "message": "Unsupported file format for file: transactions.xml"
+    }
+  ]
+}

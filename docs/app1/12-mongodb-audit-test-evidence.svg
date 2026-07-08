@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" role="img" aria-labelledby="title desc">
+  <title id="title">MongoDB Audit Test Evidence</title>
+  <desc id="desc">Visual evidence of MongoDB audit and logging tests with execution result and validated scope.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fbff"/>
+      <stop offset="100%" stop-color="#edf3ff"/>
+    </linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f2f4f"/>
+      <stop offset="100%" stop-color="#1f4f7a"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.15"/>
+    </filter>
+    <style>
+      .title { font: 700 40px Arial, sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 20px Arial, sans-serif; fill: #dbeafe; }
+      .h2 { font: 700 24px Arial, sans-serif; fill: #0f172a; }
+      .body { font: 400 17px Arial, sans-serif; fill: #334155; }
+      .mono { font: 600 16px 'Consolas', 'Courier New', monospace; fill: #0f172a; }
+      .small { font: 400 14px Arial, sans-serif; fill: #475569; }
+      .card { fill: #ffffff; stroke: #d9e2ec; stroke-width: 2; rx: 18; filter: url(#shadow); }
+      .ok { fill: #ecfdf3; stroke: #9fd6b3; stroke-width: 2; rx: 18; filter: url(#shadow); }
+      .note { fill: #fff8ec; stroke: #e3c08a; stroke-width: 2; rx: 18; filter: url(#shadow); }
+      .badge { fill: #16a34a; rx: 12; }
+      .badgeText { font: 700 15px Arial, sans-serif; fill: #f8fafc; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1800" height="1200" fill="url(#bg)"/>
+
+  <rect x="40" y="30" width="1720" height="130" rx="24" fill="url(#header)" filter="url(#shadow)"/>
+  <text x="74" y="82" class="title">MongoDB Audit - Test Evidence</text>
+  <text x="74" y="118" class="subtitle">App 1 Ingestion Service | Fecha: 2026-06-30</text>
+
+  <rect x="70" y="200" width="1660" height="170" class="ok"/>
+  <text x="100" y="245" class="h2">Resultado de Ejecucion</text>
+  <rect x="100" y="270" width="160" height="40" class="badge"/>
+  <text x="126" y="296" class="badgeText">PASSED 5/5</text>
+  <text x="290" y="297" class="body">Suite de auditoria MongoDB ejecutada sin fallos.</text>
+
+  <rect x="70" y="400" width="1660" height="280" class="card"/>
+  <text x="100" y="445" class="h2">Tests Ejecutados</text>
+  <text x="100" y="485" class="mono">src/test/java/com/bank/ingestion/adapter/outbound/mongodb/FileAuditMongoAdapterTest.java</text>
+  <text x="100" y="525" class="body">- Verifica persistencia en file_uploads y processing_logs para start, complete y error.</text>
+  <text x="100" y="565" class="mono">src/test/java/com/bank/ingestion/adapter/outbound/mongodb/MongoAuditIntegrationTest.java</text>
+  <text x="100" y="605" class="body">- Verifica integracion real con Mongo para escenarios de archivo soportado y no soportado.</text>
+  <text x="100" y="640" class="small">Configurado con Testcontainers y omision segura si no hay Docker.</text>
+
+  <rect x="70" y="710" width="1660" height="330" class="card"/>
+  <text x="100" y="755" class="h2">Cobertura Funcional Validada</text>
+
+  <text x="100" y="795" class="body">1. Coleccion file_uploads:</text>
+  <text x="130" y="825" class="body">- status PROCESSING para ingreso soportado.</text>
+  <text x="130" y="852" class="body">- status FAILED + errorMessage para ingreso no soportado.</text>
+
+  <text x="100" y="895" class="body">2. Coleccion processing_logs:</text>
+  <text x="130" y="925" class="body">- entrada INFO al iniciar procesamiento.</text>
+  <text x="130" y="952" class="body">- entrada ERROR cuando falla validacion de formato/extension.</text>
+
+  <text x="100" y="995" class="body">3. Integracion con use case:</text>
+  <text x="130" y="1025" class="body">- ingest(...) invoca auditoria de inicio y auditoria de error en flujo actual.</text>
+
+  <rect x="70" y="1065" width="1660" height="95" class="note"/>
+  <text x="100" y="1106" class="h2">Nota</text>
+  <text x="190" y="1106" class="body">Esta evidencia corresponde al estado actual del proyecto; el cierre exitoso completo del flujo (logProcessingComplete)</text>
+  <text x="190" y="1135" class="body">queda pendiente de cablear cuando se implemente el procesamiento end-to-end de filas.</text>
+</svg>

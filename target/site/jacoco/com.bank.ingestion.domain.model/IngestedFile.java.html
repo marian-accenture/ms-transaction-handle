@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IngestedFile.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ingestion-service</a> &gt; <a href="index.source.html" class="el_package">com.bank.ingestion.domain.model</a> &gt; <span class="el_source">IngestedFile.java</span></div><h1>IngestedFile.java</h1><pre class="source lang-java linenums">package com.bank.ingestion.domain.model;
+
+import java.time.Instant;
+import java.util.UUID;
+
+<span class="fc" id="L6">public class IngestedFile {</span>
+
+    private UUID id;
+    private String fileName;
+    private FileFormat fileFormat;
+    private FileStatus status;
+    private String checksum;
+    private long fileSizeBytes;
+    private String uploadedBy;
+    private Instant uploadedAt;
+
+<span class="fc" id="L17">    public UUID getId() { return id; }</span>
+<span class="fc" id="L18">    public void setId(UUID id) { this.id = id; }</span>
+
+<span class="fc" id="L20">    public String getFileName() { return fileName; }</span>
+<span class="fc" id="L21">    public void setFileName(String fileName) { this.fileName = fileName; }</span>
+
+<span class="fc" id="L23">    public FileFormat getFileFormat() { return fileFormat; }</span>
+<span class="fc" id="L24">    public void setFileFormat(FileFormat fileFormat) { this.fileFormat = fileFormat; }</span>
+
+<span class="fc" id="L26">    public FileStatus getStatus() { return status; }</span>
+<span class="fc" id="L27">    public void setStatus(FileStatus status) { this.status = status; }</span>
+
+<span class="fc" id="L29">    public String getChecksum() { return checksum; }</span>
+<span class="fc" id="L30">    public void setChecksum(String checksum) { this.checksum = checksum; }</span>
+
+<span class="fc" id="L32">    public long getFileSizeBytes() { return fileSizeBytes; }</span>
+<span class="fc" id="L33">    public void setFileSizeBytes(long fileSizeBytes) { this.fileSizeBytes = fileSizeBytes; }</span>
+
+<span class="fc" id="L35">    public String getUploadedBy() { return uploadedBy; }</span>
+<span class="fc" id="L36">    public void setUploadedBy(String uploadedBy) { this.uploadedBy = uploadedBy; }</span>
+
+<span class="fc" id="L38">    public Instant getUploadedAt() { return uploadedAt; }</span>
+<span class="fc" id="L39">    public void setUploadedAt(Instant uploadedAt) { this.uploadedAt = uploadedAt; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

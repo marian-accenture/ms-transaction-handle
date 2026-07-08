@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IngestionSummary.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ingestion-service</a> &gt; <a href="index.source.html" class="el_package">com.bank.ingestion.domain.model</a> &gt; <span class="el_source">IngestionSummary.java</span></div><h1>IngestionSummary.java</h1><pre class="source lang-java linenums">package com.bank.ingestion.domain.model;
+
+import java.util.UUID;
+
+<span class="fc" id="L5">public class IngestionSummary {</span>
+
+    private UUID fileId;
+    private FileStatus status;
+    private int totalRows;
+    private int successRows;
+    private int failedRows;
+
+<span class="fc" id="L13">    public UUID getFileId() { return fileId; }</span>
+<span class="fc" id="L14">    public void setFileId(UUID fileId) { this.fileId = fileId; }</span>
+
+<span class="fc" id="L16">    public FileStatus getStatus() { return status; }</span>
+<span class="fc" id="L17">    public void setStatus(FileStatus status) { this.status = status; }</span>
+
+<span class="fc" id="L19">    public int getTotalRows() { return totalRows; }</span>
+<span class="fc" id="L20">    public void setTotalRows(int totalRows) { this.totalRows = totalRows; }</span>
+
+<span class="fc" id="L22">    public int getSuccessRows() { return successRows; }</span>
+<span class="fc" id="L23">    public void setSuccessRows(int successRows) { this.successRows = successRows; }</span>
+
+<span class="fc" id="L25">    public int getFailedRows() { return failedRows; }</span>
+<span class="fc" id="L26">    public void setFailedRows(int failedRows) { this.failedRows = failedRows; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

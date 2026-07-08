@@ -1,0 +1,26 @@
+{
+  "fileUpload": {
+    "id": "4124682f-306b-4cff-92de-8d0831d5d1b0",
+    "fileName": "transactions.json",
+    "status": "COMPLETED",
+    "successRows": 10,
+    "failedRows": 2,
+    "errorMessage": null,
+    "startedAt": "2026-07-03T15:54:28.489Z",
+    "completedAt": "2026-07-03T15:54:28.588Z"
+  },
+  "processingLogs": [
+    {
+      "timestamp": "2026-07-03T15:54:28.539Z",
+      "level": "INFO",
+      "phase": "INGEST",
+      "message": "Processing started for file transactions.json"
+    },
+    {
+      "timestamp": "2026-07-03T15:54:28.600Z",
+      "level": "INFO",
+      "phase": "INGEST",
+      "message": "Processing completed. successRows=10, failedRows=2"
+    }
+  ]
+}

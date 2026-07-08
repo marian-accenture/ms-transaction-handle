@@ -1,0 +1,15 @@
+Voy a mostrar un demo del servicio de ingesta de App 1 ejecutado con un profile especial de presentacion.
+La idea es simular la entrada de un archivo como si viniera por Kafka, pero sin depender de infraestructura externa: 
+el demo genera un TXT valido, calcula su checksum real y dispara un handler mock que representa el evento de entrada.
+
+A partir de ahi, el flujo que se ve en consola es el siguiente: primero se valida si el archivo ya existia por checksum, 
+para evitar duplicados. Despues se persiste el archivo en la base relacional, se resuelve o crea la informacion de cuentas necesaria, 
+se guarda la transaccion y finalmente se actualiza el estado del archivo con el resultado del procesamiento.
+
+Ademas, en paralelo se registra la auditoria en MongoDB, asi que no solo vemos persistencia de negocio, 
+sino tambien el rastro operativo del proceso.
+
+La parte importante del cierre es que, en lugar de publicar un evento real en Kafka, 
+el demo emite un Mock Kafka publish con un FileProcessedEvent, donde se ve el resultado final: 
+cuantas filas se procesaron, cuantas fueron exitosas y si hubo errores.
+En este caso, el objetivo es mostrar un flujo completo y controlado, desde la entrada del archivo hasta la salida del evento final, pero de forma reproducible para la reunion.

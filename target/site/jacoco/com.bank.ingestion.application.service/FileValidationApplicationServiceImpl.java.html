@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FileValidationApplicationServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ingestion-service</a> &gt; <a href="index.source.html" class="el_package">com.bank.ingestion.application.service</a> &gt; <span class="el_source">FileValidationApplicationServiceImpl.java</span></div><h1>FileValidationApplicationServiceImpl.java</h1><pre class="source lang-java linenums">package com.bank.ingestion.application.service;
+
+import com.bank.ingestion.domain.service.FileValidationService;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Component
+public class FileValidationApplicationServiceImpl implements FileValidationApplicationService {
+
+    private final FileValidationService fileValidationService;
+
+<span class="fc" id="L23">    public FileValidationApplicationServiceImpl() {</span>
+<span class="fc" id="L24">        this.fileValidationService = new FileValidationService();</span>
+<span class="fc" id="L25">    }</span>
+
+    @Override
+    public ValidationResult validateAndHandle(Path filePath, String checksum, int expectedLineLength, Path errorDirectory) {
+<span class="fc" id="L29">        FileValidationService.ValidationReport report =</span>
+<span class="fc" id="L30">                fileValidationService.validate(filePath, checksum, expectedLineLength);</span>
+
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        if (!report.valid()) {</span>
+<span class="fc" id="L33">            writeLineErrorsFile(filePath, errorDirectory, report.issues());</span>
+        }
+
+<span class="fc" id="L36">        List&lt;ValidationError&gt; errors = report.issues().stream()</span>
+<span class="fc" id="L37">                .map(i -&gt; new ValidationError(i.lineNumber(), i.code(), i.message()))</span>
+<span class="fc" id="L38">                .toList();</span>
+
+<span class="fc" id="L40">        return new ValidationResult(report.valid(), report.detailRows(), errors);</span>
+    }
+
+    private void writeLineErrorsFile(Path sourceFilePath, Path errorDirectory,
+                                     List&lt;FileValidationService.ValidationIssue&gt; issues) {
+        try {
+<span class="fc" id="L46">            Files.createDirectories(errorDirectory);</span>
+
+<span class="fc" id="L48">            List&lt;String&gt; sourceLines = Files.readAllLines(sourceFilePath, StandardCharsets.UTF_8);</span>
+<span class="fc" id="L49">            Map&lt;Integer, List&lt;FileValidationService.ValidationIssue&gt;&gt; issuesByLine = issues.stream()</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">                    .filter(issue -&gt; issue.lineNumber() &gt; 0)</span>
+<span class="fc" id="L51">                    .collect(Collectors.groupingBy(</span>
+                            FileValidationService.ValidationIssue::lineNumber,
+                            LinkedHashMap::new,
+<span class="fc" id="L54">                            Collectors.toList()</span>
+                    ));
+
+<span class="fc" id="L57">            List&lt;String&gt; outputLines = issuesByLine.entrySet().stream()</span>
+<span class="fc" id="L58">                    .sorted(Comparator.comparingInt(Map.Entry::getKey))</span>
+<span class="fc" id="L59">                    .map(entry -&gt; toErrorLine(entry.getKey(), entry.getValue(), sourceLines))</span>
+<span class="fc" id="L60">                    .toList();</span>
+
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">            if (outputLines.isEmpty()) {</span>
+<span class="nc" id="L63">                outputLines = issues.stream()</span>
+<span class="nc" id="L64">                        .map(issue -&gt; issue.lineNumber() + &quot;|&quot; + issue.code() + &quot;|&quot; + issue.message() + &quot;|&quot;)</span>
+<span class="nc" id="L65">                        .toList();</span>
+            }
+
+<span class="fc" id="L68">            String originalName = sourceFilePath.getFileName().toString();</span>
+<span class="fc" id="L69">            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern(&quot;yyyyMMddHHmmss&quot;));</span>
+<span class="fc" id="L70">            String errorFileName = originalName + &quot;.errors.&quot; + timestamp + &quot;.txt&quot;;</span>
+<span class="fc" id="L71">            Path errorFilePath = errorDirectory.resolve(errorFileName);</span>
+
+<span class="fc" id="L73">            List&lt;String&gt; withHeader = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc" id="L74">            withHeader.add(&quot;line_number|error_codes|error_messages|line_content&quot;);</span>
+<span class="fc" id="L75">            withHeader.addAll(outputLines);</span>
+
+<span class="fc" id="L77">            Files.write(errorFilePath, withHeader, StandardCharsets.UTF_8);</span>
+<span class="nc" id="L78">        } catch (IOException e) {</span>
+<span class="nc" id="L79">            throw new IllegalStateException(&quot;Failed writing error lines file&quot;, e);</span>
+<span class="fc" id="L80">        }</span>
+<span class="fc" id="L81">    }</span>
+
+    private String toErrorLine(int lineNumber, List&lt;FileValidationService.ValidationIssue&gt; lineIssues,
+                               List&lt;String&gt; sourceLines) {
+<span class="fc" id="L85">        String codes = lineIssues.stream()</span>
+<span class="fc" id="L86">                .map(FileValidationService.ValidationIssue::code)</span>
+<span class="fc" id="L87">                .distinct()</span>
+<span class="fc" id="L88">                .collect(Collectors.joining(&quot;,&quot;));</span>
+<span class="fc" id="L89">        String messages = lineIssues.stream()</span>
+<span class="fc" id="L90">                .map(FileValidationService.ValidationIssue::message)</span>
+<span class="fc" id="L91">                .distinct()</span>
+<span class="fc" id="L92">                .collect(Collectors.joining(&quot; || &quot;));</span>
+
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        String rawLine = lineNumber &lt;= sourceLines.size() ? sourceLines.get(lineNumber - 1) : &quot;&quot;;</span>
+<span class="fc" id="L95">        String sanitizedLine = rawLine.replace(&quot;|&quot;, &quot; &quot;);</span>
+<span class="fc" id="L96">        return lineNumber + &quot;|&quot; + codes + &quot;|&quot; + messages + &quot;|&quot; + sanitizedLine;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

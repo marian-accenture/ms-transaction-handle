@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FileAuditDocument.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ingestion-service</a> &gt; <a href="index.source.html" class="el_package">com.bank.ingestion.adapter.outbound.mongodb.document</a> &gt; <span class="el_source">FileAuditDocument.java</span></div><h1>FileAuditDocument.java</h1><pre class="source lang-java linenums">package com.bank.ingestion.adapter.outbound.mongodb.document;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.time.Instant;
+
+@Document(collection = &quot;file_audits&quot;)
+<span class="nc" id="L9">public class FileAuditDocument {</span>
+
+    @Id
+    private String id;
+
+    private String fileName;
+    private String status;
+    private int successRows;
+    private int failedRows;
+    private String errorMessage;
+    private Instant startedAt;
+    private Instant completedAt;
+
+<span class="nc" id="L22">    public String getId() { return id; }</span>
+<span class="nc" id="L23">    public void setId(String id) { this.id = id; }</span>
+<span class="nc" id="L24">    public String getFileName() { return fileName; }</span>
+<span class="nc" id="L25">    public void setFileName(String fileName) { this.fileName = fileName; }</span>
+<span class="nc" id="L26">    public String getStatus() { return status; }</span>
+<span class="nc" id="L27">    public void setStatus(String status) { this.status = status; }</span>
+<span class="nc" id="L28">    public int getSuccessRows() { return successRows; }</span>
+<span class="nc" id="L29">    public void setSuccessRows(int successRows) { this.successRows = successRows; }</span>
+<span class="nc" id="L30">    public int getFailedRows() { return failedRows; }</span>
+<span class="nc" id="L31">    public void setFailedRows(int failedRows) { this.failedRows = failedRows; }</span>
+<span class="nc" id="L32">    public String getErrorMessage() { return errorMessage; }</span>
+<span class="nc" id="L33">    public void setErrorMessage(String errorMessage) { this.errorMessage = errorMessage; }</span>
+<span class="nc" id="L34">    public Instant getStartedAt() { return startedAt; }</span>
+<span class="nc" id="L35">    public void setStartedAt(Instant startedAt) { this.startedAt = startedAt; }</span>
+<span class="nc" id="L36">    public Instant getCompletedAt() { return completedAt; }</span>
+<span class="nc" id="L37">    public void setCompletedAt(Instant completedAt) { this.completedAt = completedAt; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

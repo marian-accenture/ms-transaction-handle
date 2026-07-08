@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IngestedFileEntity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ingestion-service</a> &gt; <a href="index.source.html" class="el_package">com.bank.ingestion.adapter.outbound.postgres.entity</a> &gt; <span class="el_source">IngestedFileEntity.java</span></div><h1>IngestedFileEntity.java</h1><pre class="source lang-java linenums">package com.bank.ingestion.adapter.outbound.postgres.entity;
+
+import jakarta.persistence.*;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+@Table(name = &quot;ingested_files&quot;, schema = &quot;banking&quot;)
+<span class="fc" id="L10">public class IngestedFileEntity {</span>
+
+    @Id
+    private UUID id;
+
+    @Column(name = &quot;file_name&quot;, nullable = false)
+    private String fileName;
+
+    @Column(name = &quot;file_format&quot;, nullable = false, length = 10)
+    private String fileFormat;
+
+    @Column(name = &quot;status&quot;, nullable = false, length = 20)
+    private String status;
+
+    @Column(name = &quot;checksum&quot;, nullable = false, unique = true, length = 64)
+    private String checksum;
+
+    @Column(name = &quot;file_size_bytes&quot;)
+    private Long fileSizeBytes;
+
+    @Column(name = &quot;total_rows&quot;)
+    private Integer totalRows;
+
+    @Column(name = &quot;success_rows&quot;)
+    private Integer successRows;
+
+    @Column(name = &quot;failed_rows&quot;)
+    private Integer failedRows;
+
+    @Column(name = &quot;uploaded_by&quot;, length = 30)
+    private String uploadedBy;
+
+    @Column(name = &quot;uploaded_at&quot;)
+    private Instant uploadedAt;
+
+    @Column(name = &quot;processed_at&quot;)
+    private Instant processedAt;
+
+<span class="fc" id="L48">    public UUID getId() { return id; }</span>
+<span class="fc" id="L49">    public void setId(UUID id) { this.id = id; }</span>
+<span class="fc" id="L50">    public String getFileName() { return fileName; }</span>
+<span class="fc" id="L51">    public void setFileName(String fileName) { this.fileName = fileName; }</span>
+<span class="fc" id="L52">    public String getFileFormat() { return fileFormat; }</span>
+<span class="fc" id="L53">    public void setFileFormat(String fileFormat) { this.fileFormat = fileFormat; }</span>
+<span class="fc" id="L54">    public String getStatus() { return status; }</span>
+<span class="fc" id="L55">    public void setStatus(String status) { this.status = status; }</span>
+<span class="fc" id="L56">    public String getChecksum() { return checksum; }</span>
+<span class="fc" id="L57">    public void setChecksum(String checksum) { this.checksum = checksum; }</span>
+<span class="fc" id="L58">    public Long getFileSizeBytes() { return fileSizeBytes; }</span>
+<span class="fc" id="L59">    public void setFileSizeBytes(Long fileSizeBytes) { this.fileSizeBytes = fileSizeBytes; }</span>
+<span class="fc" id="L60">    public Integer getTotalRows() { return totalRows; }</span>
+<span class="fc" id="L61">    public void setTotalRows(Integer totalRows) { this.totalRows = totalRows; }</span>
+<span class="fc" id="L62">    public Integer getSuccessRows() { return successRows; }</span>
+<span class="fc" id="L63">    public void setSuccessRows(Integer successRows) { this.successRows = successRows; }</span>
+<span class="fc" id="L64">    public Integer getFailedRows() { return failedRows; }</span>
+<span class="fc" id="L65">    public void setFailedRows(Integer failedRows) { this.failedRows = failedRows; }</span>
+<span class="fc" id="L66">    public String getUploadedBy() { return uploadedBy; }</span>
+<span class="fc" id="L67">    public void setUploadedBy(String uploadedBy) { this.uploadedBy = uploadedBy; }</span>
+<span class="fc" id="L68">    public Instant getUploadedAt() { return uploadedAt; }</span>
+<span class="fc" id="L69">    public void setUploadedAt(Instant uploadedAt) { this.uploadedAt = uploadedAt; }</span>
+<span class="fc" id="L70">    public Instant getProcessedAt() { return processedAt; }</span>
+<span class="fc" id="L71">    public void setProcessedAt(Instant processedAt) { this.processedAt = processedAt; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -9,7 +9,10 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Component
 public class TransactionPostgresAdapter implements TransactionRepository {
@@ -44,6 +47,14 @@ public class TransactionPostgresAdapter implements TransactionRepository {
         return transactionJpaRepository.existsByExternalRef(externalRef);
     }
 
+    @Override
+    public Set<String> findExistingExternalRefs(Collection<String> externalRefs) {
+        if (externalRefs.isEmpty()) {
+            return Set.of();
+        }
+        return new HashSet<>(transactionJpaRepository.findExistingExternalRefs(externalRefs));
+    }
+
     private TransactionEntity toEntity(Transaction transaction) {
         Instant now = Instant.now();
         TransactionEntity entity = new TransactionEntity();
@@ -55,13 +66,10 @@ public class TransactionPostgresAdapter implements TransactionRepository {
         entity.setStatus(transaction.getStatus().name());
         entity.setAmount(BigDecimal.valueOf(transaction.getAmountCents()));
         entity.setCurrency(transaction.getCurrency());
-        entity.setBenefactor(accountJpaRepository.findById(transaction.getBenefactorAccountId())
-                .orElseThrow(() -> new IllegalStateException("Benefactor account not found")));
-        entity.setBeneficiary(accountJpaRepository.findById(transaction.getBeneficiaryAccountId())
-                .orElseThrow(() -> new IllegalStateException("Beneficiary account not found")));
+        entity.setBenefactor(accountJpaRepository.getReferenceById(transaction.getBenefactorAccountId()));
+        entity.setBeneficiary(accountJpaRepository.getReferenceById(transaction.getBeneficiaryAccountId()));
         entity.setDescription(transaction.getDescription());
-        entity.setFile(ingestedFileJpaRepository.findById(transaction.getFileId())
-                .orElseThrow(() -> new IllegalStateException("Ingested file not found")));
+        entity.setFile(ingestedFileJpaRepository.getReferenceById(transaction.getFileId()));
         entity.setCreatedBy(transaction.getCreatedBy());
         entity.setFlagged(transaction.isFlagged());
         entity.setCreatedAt(now);

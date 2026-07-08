@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FileValidationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ingestion-service</a> &gt; <a href="index.source.html" class="el_package">com.bank.ingestion.domain.service</a> &gt; <span class="el_source">FileValidationService.java</span></div><h1>FileValidationService.java</h1><pre class="source lang-java linenums">package com.bank.ingestion.domain.service;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Set;
+
+<span class="fc" id="L15">public class FileValidationService {</span>
+
+<span class="fc" id="L17">    private static final Set&lt;String&gt; ALLOWED_TYPES = Set.of(</span>
+            &quot;DEBIT&quot;, &quot;CREDIT&quot;, &quot;TRANSFER&quot;, &quot;PAYMENT&quot;, &quot;REFUND&quot;, &quot;FEE&quot;
+    );
+<span class="fc" id="L20">    private static final Set&lt;String&gt; ALLOWED_STATUSES = Set.of(</span>
+            &quot;PENDING&quot;, &quot;COMPLETED&quot;, &quot;FAILED&quot;, &quot;REVERSED&quot;
+    );
+
+    public ValidationReport validate(Path filePath, String expectedChecksum, int expectedLineLength) {
+<span class="fc" id="L25">        List&lt;ValidationIssue&gt; issues = new ArrayList&lt;&gt;();</span>
+        List&lt;String&gt; lines;
+
+        try {
+<span class="fc" id="L29">            lines = Files.readAllLines(filePath, StandardCharsets.UTF_8);</span>
+<span class="fc" id="L30">        } catch (IOException e) {</span>
+<span class="fc" id="L31">            issues.add(new ValidationIssue(0, &quot;FILE_READ_ERROR&quot;, &quot;Unable to read file: &quot; + e.getMessage()));</span>
+<span class="fc" id="L32">            return new ValidationReport(false, 0, issues);</span>
+<span class="fc" id="L33">        }</span>
+
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (lines.isEmpty()) {</span>
+<span class="fc" id="L36">            issues.add(new ValidationIssue(0, &quot;EMPTY_FILE&quot;, &quot;Input file is empty&quot;));</span>
+<span class="fc" id="L37">            return new ValidationReport(false, 0, issues);</span>
+        }
+
+<span class="fc" id="L40">        validateChecksum(filePath, expectedChecksum, issues);</span>
+<span class="fc" id="L41">        validateStructure(lines, issues);</span>
+<span class="fc" id="L42">        validateLineLength(lines, expectedLineLength, issues);</span>
+<span class="fc" id="L43">        validateSemanticFields(lines, issues);</span>
+
+<span class="fc" id="L45">        int detailRows = Math.max(0, lines.size() - 2);</span>
+<span class="fc" id="L46">        return new ValidationReport(issues.isEmpty(), detailRows, issues);</span>
+    }
+
+    public Path moveToErrorDirectory(Path filePath, Path errorDirectory) {
+        try {
+<span class="fc" id="L51">            Files.createDirectories(errorDirectory);</span>
+<span class="fc" id="L52">            Path destination = errorDirectory.resolve(filePath.getFileName());</span>
+<span class="fc" id="L53">            return Files.move(filePath, destination, StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="nc" id="L54">        } catch (IOException ex) {</span>
+<span class="nc" id="L55">            throw new IllegalStateException(&quot;Failed moving file to error directory&quot;, ex);</span>
+        }
+    }
+
+    private void validateChecksum(Path filePath, String expectedChecksum, List&lt;ValidationIssue&gt; issues) {
+<span class="pc bpc" id="L60" title="1 of 4 branches missed.">        if (expectedChecksum == null || expectedChecksum.isBlank()) {</span>
+<span class="fc" id="L61">            issues.add(new ValidationIssue(0, &quot;CHECKSUM_MISSING&quot;, &quot;Checksum from event is missing&quot;));</span>
+<span class="fc" id="L62">            return;</span>
+        }
+
+<span class="fc" id="L65">        String normalizedExpected = expectedChecksum.trim().toLowerCase();</span>
+        String calculated;
+        try {
+<span class="fc" id="L68">            MessageDigest digest = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
+<span class="fc" id="L69">            byte[] hash = digest.digest(Files.readAllBytes(filePath));</span>
+<span class="fc" id="L70">            calculated = HexFormat.of().formatHex(hash);</span>
+<span class="nc" id="L71">        } catch (NoSuchAlgorithmException | IOException e) {</span>
+<span class="nc" id="L72">            issues.add(new ValidationIssue(0, &quot;CHECKSUM_ERROR&quot;, &quot;Unable to compute checksum: &quot; + e.getMessage()));</span>
+<span class="nc" id="L73">            return;</span>
+<span class="fc" id="L74">        }</span>
+
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (!calculated.equals(normalizedExpected)) {</span>
+<span class="fc" id="L77">            issues.add(new ValidationIssue(0, &quot;CHECKSUM_MISMATCH&quot;, &quot;Expected &quot; + normalizedExpected + &quot; but got &quot; + calculated));</span>
+        }
+<span class="fc" id="L79">    }</span>
+
+    private void validateStructure(List&lt;String&gt; lines, List&lt;ValidationIssue&gt; issues) {
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">        if (lines.get(0).isEmpty() || lines.get(0).charAt(0) != 'H') {</span>
+<span class="fc" id="L83">            issues.add(new ValidationIssue(1, &quot;INVALID_HEADER&quot;, &quot;First line must start with H&quot;));</span>
+        }
+
+<span class="fc" id="L86">        int lastLineNumber = lines.size();</span>
+<span class="fc" id="L87">        String trailer = lines.get(lastLineNumber - 1);</span>
+<span class="pc bpc" id="L88" title="1 of 4 branches missed.">        if (trailer.isEmpty() || trailer.charAt(0) != 'T') {</span>
+<span class="fc" id="L89">            issues.add(new ValidationIssue(lastLineNumber, &quot;INVALID_TRAILER&quot;, &quot;Last line must start with T&quot;));</span>
+        }
+
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (int i = 1; i &lt; lines.size() - 1; i++) {</span>
+<span class="fc" id="L93">            String line = lines.get(i);</span>
+<span class="pc bpc" id="L94" title="1 of 4 branches missed.">            if (line.isEmpty() || line.charAt(0) != 'D') {</span>
+<span class="fc" id="L95">                issues.add(new ValidationIssue(i + 1, &quot;INVALID_DETAIL_RECORD&quot;, &quot;Detail lines must start with D&quot;));</span>
+            }
+        }
+<span class="fc" id="L98">    }</span>
+
+    private void validateLineLength(List&lt;String&gt; lines, int expectedLineLength, List&lt;ValidationIssue&gt; issues) {
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.size(); i++) {</span>
+<span class="fc" id="L102">            int length = lines.get(i).length();</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">            if (length != expectedLineLength) {</span>
+<span class="fc" id="L104">                issues.add(new ValidationIssue(i + 1, &quot;INVALID_LINE_LENGTH&quot;,</span>
+                        &quot;Line length &quot; + length + &quot; differs from expected &quot; + expectedLineLength));
+            }
+        }
+<span class="fc" id="L108">    }</span>
+
+    private void validateSemanticFields(List&lt;String&gt; lines, List&lt;ValidationIssue&gt; issues) {
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        for (int i = 1; i &lt; lines.size() - 1; i++) {</span>
+<span class="fc" id="L112">            String line = lines.get(i);</span>
+<span class="pc bpc" id="L113" title="1 of 4 branches missed.">            if (line.isEmpty() || line.charAt(0) != 'D') {</span>
+<span class="fc" id="L114">                continue;</span>
+            }
+
+<span class="fc" id="L117">            String externalRef = field(line, 2, 31).trim();</span>
+<span class="fc" id="L118">            String transactionAt = field(line, 32, 45).trim();</span>
+<span class="fc" id="L119">            String type = field(line, 46, 53).trim();</span>
+<span class="fc" id="L120">            String status = field(line, 54, 62).trim();</span>
+<span class="fc" id="L121">            String amount = field(line, 63, 77).trim();</span>
+<span class="fc" id="L122">            String currency = field(line, 78, 80).trim();</span>
+<span class="fc" id="L123">            String benefactorCbu = field(line, 81, 102).trim();</span>
+<span class="fc" id="L124">            String benefactorCuit = field(line, 103, 113).trim();</span>
+<span class="fc" id="L125">            String beneficiaryCbu = field(line, 154, 175).trim();</span>
+<span class="fc" id="L126">            String beneficiaryCuit = field(line, 176, 186).trim();</span>
+<span class="fc" id="L127">            String flagged = field(line, 277, 277).trim();</span>
+
+<span class="fc" id="L129">            int lineNumber = i + 1;</span>
+
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            if (externalRef.isBlank()) {</span>
+<span class="fc" id="L132">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_EXTERNAL_REF&quot;, &quot;external_ref is required&quot;));</span>
+            }
+<span class="fc bfc" id="L134" title="All 2 branches covered.">            if (!transactionAt.matches(&quot;\\d{14}&quot;)) {</span>
+<span class="fc" id="L135">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_TRANSACTION_AT&quot;, &quot;transaction_at must be YYYYMMDDHHMMSS&quot;));</span>
+            }
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            if (!ALLOWED_TYPES.contains(type)) {</span>
+<span class="fc" id="L138">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_TYPE&quot;, &quot;type is not allowed: &quot; + type));</span>
+            }
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            if (!ALLOWED_STATUSES.contains(status)) {</span>
+<span class="fc" id="L141">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_STATUS&quot;, &quot;status is not allowed: &quot; + status));</span>
+            }
+<span class="fc bfc" id="L143" title="All 2 branches covered.">            if (!amount.matches(&quot;\\d{1,15}&quot;)) {</span>
+<span class="fc" id="L144">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_AMOUNT&quot;, &quot;amount_cents must be numeric&quot;));</span>
+            }
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            if (!currency.matches(&quot;[A-Z]{3}&quot;)) {</span>
+<span class="fc" id="L147">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_CURRENCY&quot;, &quot;currency must be ISO-4217&quot;));</span>
+            }
+<span class="fc bfc" id="L149" title="All 2 branches covered.">            if (!benefactorCbu.matches(&quot;\\d{22}&quot;)) {</span>
+<span class="fc" id="L150">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_BENEFACTOR_CBU&quot;, &quot;benefactor_cbu must be 22 digits&quot;));</span>
+            }
+<span class="fc bfc" id="L152" title="All 2 branches covered.">            if (!benefactorCuit.matches(&quot;\\d{11}&quot;)) {</span>
+<span class="fc" id="L153">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_BENEFACTOR_CUIT&quot;, &quot;benefactor_cuit must be 11 digits&quot;));</span>
+            }
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            if (!beneficiaryCbu.matches(&quot;\\d{22}&quot;)) {</span>
+<span class="fc" id="L156">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_BENEFICIARY_CBU&quot;, &quot;beneficiary_cbu must be 22 digits&quot;));</span>
+            }
+<span class="fc bfc" id="L158" title="All 2 branches covered.">            if (!beneficiaryCuit.matches(&quot;\\d{11}&quot;)) {</span>
+<span class="fc" id="L159">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_BENEFICIARY_CUIT&quot;, &quot;beneficiary_cuit must be 11 digits&quot;));</span>
+            }
+<span class="pc bpc" id="L161" title="1 of 4 branches missed.">            if (!benefactorCbu.isBlank() &amp;&amp; benefactorCbu.equals(beneficiaryCbu)) {</span>
+<span class="nc" id="L162">                issues.add(new ValidationIssue(lineNumber, &quot;SELF_TRANSFER&quot;, &quot;benefactor_cbu and beneficiary_cbu cannot be equal&quot;));</span>
+            }
+<span class="pc bpc" id="L164" title="1 of 4 branches missed.">            if (!(&quot;Y&quot;.equals(flagged) || &quot;N&quot;.equals(flagged))) {</span>
+<span class="fc" id="L165">                issues.add(new ValidationIssue(lineNumber, &quot;INVALID_FLAGGED&quot;, &quot;flagged must be Y or N&quot;));</span>
+            }
+        }
+<span class="fc" id="L168">    }</span>
+
+    private String field(String line, int fromInclusive, int toInclusive) {
+<span class="fc" id="L171">        int from = Math.max(0, fromInclusive - 1);</span>
+<span class="fc" id="L172">        int to = Math.min(line.length(), toInclusive);</span>
+<span class="pc bpc" id="L173" title="2 of 4 branches missed.">        if (from &gt;= line.length() || from &gt;= to) {</span>
+<span class="nc" id="L174">            return &quot;&quot;;</span>
+        }
+<span class="fc" id="L176">        return line.substring(from, to);</span>
+    }
+
+<span class="fc" id="L179">    public record ValidationIssue(int lineNumber, String code, String message) {}</span>
+
+<span class="fc" id="L181">    public record ValidationReport(boolean valid, int detailRows, List&lt;ValidationIssue&gt; issues) {}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

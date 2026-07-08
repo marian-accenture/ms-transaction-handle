@@ -2,6 +2,8 @@ package com.bank.ingestion.domain.port.outbound;
 
 import com.bank.ingestion.domain.model.Transaction;
 
+import java.util.Collection;
+import java.util.Set;
 import java.util.List;
 
 public interface TransactionRepository {
@@ -11,4 +13,6 @@ public interface TransactionRepository {
     List<Transaction> saveAll(List<Transaction> transactions);
 
     boolean existsByExternalRef(String externalRef);
+
+    Set<String> findExistingExternalRefs(Collection<String> externalRefs);
 }

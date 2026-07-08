@@ -4,12 +4,14 @@ import com.bank.ingestion.adapter.outbound.mongodb.document.FileAuditDocument;
 import com.bank.ingestion.adapter.outbound.mongodb.document.ProcessingLogDocument;
 import com.bank.ingestion.adapter.outbound.mongodb.document.ProcessingLogEntry;
 import com.bank.ingestion.domain.port.outbound.FileAuditRepository;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Component
+@Profile("!demo")
 public class FileAuditMongoAdapter implements FileAuditRepository {
 
     private final FileAuditMongoRepository fileUploadRepository;

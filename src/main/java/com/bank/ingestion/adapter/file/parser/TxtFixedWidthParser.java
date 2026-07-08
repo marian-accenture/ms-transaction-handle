@@ -5,6 +5,7 @@ import com.bank.ingestion.domain.model.ParsedRow;
 import com.bank.ingestion.domain.port.outbound.FileParsingException;
 import org.springframework.stereotype.Component;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -18,13 +19,21 @@ public class TxtFixedWidthParser implements FileParserStrategy {
 
     @Override
     public List<ParsedRow> parse(Path filePath, UUID fileId) throws FileParsingException {
-        try {
-            List<String> lines = Files.readAllLines(filePath, StandardCharsets.UTF_8);
+        try (BufferedReader reader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8)) {
             List<ParsedRow> rows = new ArrayList<>();
 
-            for (int i = 1; i < Math.max(1, lines.size() - 1); i++) {
-                String line = lines.get(i);
+            // First line is the header. Last line is trailer and is ignored by parser.
+            reader.readLine();
+            String current = reader.readLine();
+            if (current == null) {
+                return rows;
+            }
+
+            String next;
+            while ((next = reader.readLine()) != null) {
+                String line = current;
                 if (line.isEmpty() || line.charAt(0) != 'D') {
+                    current = next;
                     continue;
                 }
 
@@ -45,6 +54,7 @@ public class TxtFixedWidthParser implements FileParserStrategy {
                 row.setDescription(value(line, 227, 276));
                 row.setFlagged(value(line, 277, 277));
                 rows.add(row);
+                current = next;
             }
 
             return rows;
