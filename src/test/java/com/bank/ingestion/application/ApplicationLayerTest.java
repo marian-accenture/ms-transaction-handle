@@ -20,8 +20,10 @@ import com.bank.ingestion.domain.port.outbound.TransactionRepository;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -209,6 +211,11 @@ class ApplicationLayerTest {
         public boolean existsByExternalRef(String externalRef) {
             return false;
         }
+
+        @Override
+        public Set<String> findExistingExternalRefs(Collection<String> externalRefs) {
+            return Set.of();
+        }
     }
 
     private static final class InMemoryAccountRepository implements AccountRepository {
@@ -224,6 +231,16 @@ class ApplicationLayerTest {
         @Override
         public Optional<Account> findByCbu(String cbu) {
             return Optional.empty();
+        }
+
+        @Override
+        public List<Account> saveAll(List<Account> accounts) {
+            return accounts.stream().map(this::save).toList();
+        }
+
+        @Override
+        public List<Account> findByCbuIn(Collection<String> cbus) {
+            return List.of();
         }
 
         @Override

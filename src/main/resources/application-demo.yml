@@ -10,7 +10,11 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.H2Dialect
         default_schema: BANKING
-    show-sql: true
+        jdbc:
+          batch_size: 1000
+        order_inserts: true
+        order_updates: true
+    show-sql: false
 
   flyway:
     enabled: false
@@ -27,6 +31,20 @@ app:
       file-ready-topic: transaction.file.ready
       file-processed-topic: transaction.file.processed
 
+server:
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: never
+
 logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
   level:
     root: INFO
+    com.bank.ingestion: INFO
+    org.springframework: ERROR
+    org.springframework.context.support.PostProcessorRegistrationDelegate: ERROR
+    org.mongodb.driver: ERROR
+    org.hibernate: ERROR
+    com.zaxxer.hikari: ERROR

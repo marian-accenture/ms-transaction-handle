@@ -1,0 +1,12 @@
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\adapter\outbound\mongodb\FileAuditMongoAdapterTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\adapter\outbound\mongodb\MongoAuditEmbeddedIntegrationTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\adapter\outbound\mongodb\MongoAuditIntegrationTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\adapter\outbound\postgres\entity\PostgresEntityTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\application\ApplicationLayerTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\application\FileIngestionUseCaseImplTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\application\FileValidationApplicationServiceTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\architecture\HexagonalArchitectureTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\domain\model\DomainEnumsTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\domain\model\DomainModelTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\domain\service\DomainServiceTest.java
+C:\Proyectos\App-1\Creacion de microservicio en github - 0001\ms-transaction-handler\src\test\java\com\bank\ingestion\domain\service\FileValidationServiceTest.java

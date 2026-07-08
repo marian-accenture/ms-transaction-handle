@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Presentacion - Cambio de arquitectura hexagonal en parser</title>
+  <desc id="desc">Diagrama ejecutivo para presentar el cambio: desacople de application respecto de adapter mediante puerto de dominio.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fbff"/>
+      <stop offset="100%" stop-color="#edf3ff"/>
+    </linearGradient>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0b3a63"/>
+      <stop offset="100%" stop-color="#164e86"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="13" markerHeight="13" refX="9" refY="6.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L13,6.5 L0,13 z" fill="#1f3652"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.14"/>
+    </filter>
+    <style>
+      .title { font: 700 44px Arial, sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 22px Arial, sans-serif; fill: #dbeafe; }
+      .section { font: 700 25px Arial, sans-serif; fill: #0f172a; }
+      .cardTitle { font: 700 22px Arial, sans-serif; fill: #0f172a; }
+      .cardText { font: 400 17px Arial, sans-serif; fill: #334155; }
+      .mini { font: 400 15px Arial, sans-serif; fill: #475569; }
+      .lane { fill: #ffffff; stroke: #d7e2ee; stroke-width: 2; rx: 24; }
+      .problem { fill: #fff1f2; stroke: #e2a7b0; stroke-width: 2; rx: 18; filter: url(#shadow); }
+      .decision { fill: #eef6ff; stroke: #99b5da; stroke-width: 2; rx: 18; filter: url(#shadow); }
+      .solution { fill: #eefaf1; stroke: #9ec5a8; stroke-width: 2; rx: 18; filter: url(#shadow); }
+      .impact { fill: #fff9ec; stroke: #e3be85; stroke-width: 2; rx: 18; filter: url(#shadow); }
+      .arrow { stroke: #1f3652; stroke-width: 4; fill: none; marker-end: url(#arrow); }
+      .badge { fill: #0b3a63; rx: 12; }
+      .badgeText { font: 700 14px Arial, sans-serif; fill: #f8fafc; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1920" height="1080" fill="url(#bg)"/>
+  <rect x="40" y="28" width="1840" height="140" rx="26" fill="url(#hero)" filter="url(#shadow)"/>
+  <text x="78" y="86" class="title">Resumen Ejecutivo del Desarrollo</text>
+  <text x="78" y="126" class="subtitle">Refactor hexagonal para parser de archivos: menos acople, mas mantenibilidad</text>
+
+  <rect x="60" y="210" width="1800" height="780" class="lane"/>
+
+  <rect x="95" y="255" width="390" height="290" class="problem"/>
+  <text x="122" y="298" class="cardTitle">1. Problema inicial</text>
+  <text x="122" y="332" class="cardText">Application dependia de un adapter</text>
+  <text x="122" y="360" class="cardText">concreto (FileParserFactory).</text>
+  <text x="122" y="396" class="cardText">Esto rompía la regla hexagonal:</text>
+  <text x="122" y="424" class="mini">application no debe depender de adapter.</text>
+  <text x="122" y="460" class="mini">Impacto: fragilidad en cambios y tests</text>
+  <text x="122" y="486" class="mini">menos aislados.</text>
+
+  <rect x="535" y="255" width="390" height="290" class="decision"/>
+  <text x="562" y="298" class="cardTitle">2. Decisión arquitectonica</text>
+  <text x="562" y="332" class="cardText">Introducir puerto de dominio:</text>
+  <text x="562" y="360" class="cardText">FileParserResolver</text>
+  <text x="562" y="396" class="cardText">La capa application ahora depende</text>
+  <text x="562" y="424" class="cardText">de una abstraccion, no de una</text>
+  <text x="562" y="452" class="cardText">implementacion de infraestructura.</text>
+
+  <rect x="975" y="255" width="390" height="290" class="solution"/>
+  <text x="1002" y="298" class="cardTitle">3. Solucion aplicada</text>
+  <text x="1002" y="332" class="cardText">FileIngestionUseCaseImpl usa</text>
+  <text x="1002" y="360" class="cardText">FileParserResolver.ensureSupported().</text>
+  <text x="1002" y="396" class="cardText">FileParserFactory implementa el puerto</text>
+  <text x="1002" y="424" class="cardText">y resuelve extension .txt y .json.</text>
+  <text x="1002" y="460" class="mini">El comportamiento queda encapsulado</text>
+  <text x="1002" y="486" class="mini">en adapter.file.</text>
+
+  <rect x="1415" y="255" width="390" height="290" class="impact"/>
+  <text x="1442" y="298" class="cardTitle">4. Resultado</text>
+  <text x="1442" y="332" class="cardText">Direccion de dependencias correcta:</text>
+  <text x="1442" y="360" class="cardText">adapter -> application -> domain</text>
+  <text x="1442" y="396" class="cardText">Arquitectura mas limpia y extensible.</text>
+  <text x="1442" y="424" class="cardText">Menor costo de cambio futuro para</text>
+  <text x="1442" y="452" class="cardText">agregar nuevos formatos de archivo.</text>
+
+  <line x1="485" y1="400" x2="535" y2="400" class="arrow"/>
+  <line x1="925" y1="400" x2="975" y2="400" class="arrow"/>
+  <line x1="1365" y1="400" x2="1415" y2="400" class="arrow"/>
+
+  <text x="95" y="620" class="section">Vista de capas (estado final)</text>
+
+  <rect x="95" y="650" width="1710" height="120" class="solution"/>
+  <text x="130" y="693" class="cardTitle">Application</text>
+  <text x="330" y="693" class="cardText">FileIngestionUseCaseImpl</text>
+  <text x="130" y="724" class="mini">Conoce solo puertos de dominio</text>
+
+  <rect x="95" y="800" width="1710" height="120" class="decision"/>
+  <text x="130" y="843" class="cardTitle">Domain</text>
+  <text x="330" y="843" class="cardText">FileParserResolver + IngestionSummary</text>
+  <text x="130" y="874" class="mini">Contratos y modelos sin framework</text>
+
+  <rect x="95" y="950" width="1710" height="120" class="impact"/>
+  <text x="130" y="993" class="cardTitle">Adapter</text>
+  <text x="330" y="993" class="cardText">FileParserFactory + strategies parser</text>
+  <text x="130" y="1024" class="mini">Implementa puertos y detalles tecnicos</text>
+
+  <rect x="1620" y="75" width="220" height="40" class="badge"/>
+  <text x="1660" y="101" class="badgeText">PARA PRESENTACION</text>
+</svg>

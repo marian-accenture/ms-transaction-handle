@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1500" viewBox="0 0 2200 1500" role="img" aria-labelledby="title desc">
+  <title id="title">Parse and Database Impact Diagram</title>
+  <desc id="desc">Ticket scope diagram showing file parsing and the resulting writes to PostgreSQL.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7f9fc"/>
+      <stop offset="100%" stop-color="#edf2ff"/>
+    </linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="14" markerHeight="14" refX="10" refY="7" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L14,7 L0,14 z" fill="#334155"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#334155" flood-opacity="0.14"/>
+    </filter>
+    <style>
+      .title { font: 700 40px Arial, sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 19px Arial, sans-serif; fill: #cbd5e1; }
+      .section { font: 700 26px Arial, sans-serif; fill: #102a43; }
+      .boxTitle { font: 700 22px Arial, sans-serif; fill: #102a43; }
+      .boxText { font: 400 17px Arial, sans-serif; fill: #334e68; }
+      .smallText { font: 400 15px Arial, sans-serif; fill: #486581; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 22; filter: url(#shadow); }
+      .cardBlue { fill: #edf4ff; stroke: #8fa4bf; stroke-width: 2; rx: 22; filter: url(#shadow); }
+      .cardGreen { fill: #effaf3; stroke: #a7c7af; stroke-width: 2; rx: 22; filter: url(#shadow); }
+      .cardAmber { fill: #fff8e8; stroke: #ddb97c; stroke-width: 2; rx: 22; filter: url(#shadow); }
+      .cardRed { fill: #fff1ef; stroke: #d9a4a0; stroke-width: 2; rx: 22; filter: url(#shadow); }
+      .lane { fill: #ffffff; stroke: #dbe4ee; stroke-width: 2; rx: 28; }
+      .arrow { stroke: #334155; stroke-width: 4; fill: none; marker-end: url(#arrow); }
+      .arrowSoft { stroke: #7b8aa0; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .dbLabel { font: 700 18px Arial, sans-serif; fill: #0f172a; }
+      .dbText { font: 400 15px Arial, sans-serif; fill: #334155; }
+      .pill { fill: #0f172a; rx: 14; }
+      .pillText { font: 700 15px Arial, sans-serif; fill: #f8fafc; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="2200" height="1500" fill="url(#bg)"/>
+  <rect x="40" y="30" width="2120" height="120" rx="24" fill="url(#header)" filter="url(#shadow)"/>
+  <text x="76" y="78" class="title">Parse and Database Impact Diagram</text>
+  <text x="76" y="112" class="subtitle">Scope limited to file parsing and PostgreSQL writes</text>
+
+  <rect x="70" y="190" width="2060" height="220" class="lane"/>
+  <text x="100" y="230" class="section">1. File Input and Parser Selection</text>
+
+  <rect x="110" y="255" width="300" height="110" class="cardBlue"/>
+  <text x="135" y="290" class="boxTitle">Incoming File</text>
+  <text x="135" y="318" class="boxText">Path + file name + format</text>
+  <text x="135" y="345" class="smallText">TXT, CSV, JSON, XML</text>
+
+  <rect x="470" y="255" width="320" height="110" class="card"/>
+  <text x="495" y="290" class="boxTitle">FileParserFactory</text>
+  <text x="495" y="318" class="boxText">Select strategy by FileFormat</text>
+  <text x="495" y="345" class="smallText">Unsupported format => exception</text>
+
+  <rect x="850" y="255" width="320" height="110" class="cardAmber"/>
+  <text x="875" y="290" class="boxTitle">Parser Strategy</text>
+  <text x="875" y="318" class="boxText">Txt / Csv / Json / Xml</text>
+  <text x="875" y="345" class="smallText">Produces ParsedRow list</text>
+
+  <rect x="1230" y="255" width="380" height="110" class="cardRed"/>
+  <text x="1255" y="290" class="boxTitle">Parse Failure</text>
+  <text x="1255" y="318" class="boxText">Unsupported format or invalid content</text>
+  <text x="1255" y="345" class="smallText">File status becomes FAILED</text>
+
+  <line x1="410" y1="310" x2="470" y2="310" class="arrow"/>
+  <line x1="790" y1="310" x2="850" y2="310" class="arrow"/>
+  <line x1="1170" y1="310" x2="1230" y2="310" class="arrow"/>
+
+  <rect x="70" y="455" width="2060" height="330" class="lane"/>
+  <text x="100" y="495" class="section">2. Parse Output</text>
+
+  <rect x="110" y="530" width="300" height="120" class="cardBlue"/>
+  <text x="135" y="565" class="boxTitle">ParsedRow List</text>
+  <text x="135" y="593" class="boxText">One row per DETAIL record</text>
+  <text x="135" y="620" class="smallText">Output of the parser strategy</text>
+
+  <rect x="470" y="530" width="310" height="120" class="cardAmber"/>
+  <text x="495" y="565" class="boxTitle">Parse Result</text>
+  <text x="495" y="593" class="boxText">Raw rows ready for downstream use</text>
+  <text x="495" y="620" class="smallText">No field or record validation here</text>
+
+  <rect x="840" y="530" width="310" height="120" class="cardGreen"/>
+  <text x="865" y="565" class="boxTitle">Out of Scope</text>
+  <text x="865" y="593" class="boxText">Field and record validations</text>
+  <text x="865" y="620" class="smallText">Belongs to a separate ticket</text>
+
+  <rect x="1210" y="530" width="350" height="120" class="cardRed"/>
+  <text x="1235" y="565" class="boxTitle">Failure / Stop</text>
+  <text x="1235" y="593" class="boxText">Parse error or unsupported format</text>
+  <text x="1235" y="620" class="smallText">Stops before DB write</text>
+
+  <rect x="1610" y="530" width="430" height="120" class="card"/>
+  <text x="1635" y="565" class="boxTitle">Ready for Persistence</text>
+  <text x="1635" y="593" class="boxText">Parsed rows flow into DB mapping</text>
+  <text x="1635" y="620" class="smallText">Validation happens in another ticket</text>
+
+  <line x1="410" y1="590" x2="470" y2="590" class="arrow"/>
+  <line x1="780" y1="590" x2="840" y2="590" class="arrow"/>
+  <line x1="1150" y1="590" x2="1210" y2="590" class="arrow"/>
+  <line x1="1560" y1="590" x2="1610" y2="590" class="arrow"/>
+
+  <rect x="70" y="830" width="2060" height="560" class="lane"/>
+  <text x="100" y="870" class="section">3. Database Impact</text>
+
+  <rect x="110" y="910" width="320" height="140" class="card"/>
+  <text x="135" y="945" class="boxTitle">PostgreSQL</text>
+  <text x="135" y="973" class="boxText">1. ingested_files</text>
+  <text x="135" y="999" class="boxText">2. accounts</text>
+  <text x="135" y="1025" class="boxText">3. transactions</text>
+  <text x="135" y="1051" class="boxText">4. ingested_files status updates</text>
+
+  <rect x="500" y="890" width="420" height="180" class="cardGreen"/>
+  <text x="525" y="925" class="boxTitle">Write Sequence</text>
+  <text x="525" y="953" class="boxText">A. Insert ingested_files as RECEIVED</text>
+  <text x="525" y="979" class="boxText">B. Resolve / create accounts from CBU</text>
+  <text x="525" y="1005" class="boxText">C. Batch insert transactions in chunks of 500</text>
+  <text x="525" y="1031" class="boxText">D. Persist row warnings</text>
+
+  <rect x="980" y="890" width="430" height="180" class="cardAmber"/>
+  <text x="1005" y="925" class="boxTitle">Important Constraints</text>
+  <text x="1005" y="953" class="boxText">- Amounts remain integer cents in DB</text>
+  <text x="1005" y="979" class="boxText">- Warnings do not stop the file</text>
+  <text x="1005" y="1005" class="boxText">- Duplicate / failed files update status</text>
+  <text x="1005" y="1031" class="boxText">- No division by 100 at persistence time</text>
+
+  <rect x="1470" y="890" width="510" height="180" class="cardRed"/>
+  <text x="1495" y="925" class="boxTitle">Out of Scope</text>
+  <text x="1495" y="953" class="boxText">MongoDB is not impacted by this ticket</text>
+  <text x="1495" y="979" class="boxText">No file_uploads or processing_logs writes here</text>
+  <text x="1495" y="1005" class="boxText">Keep the flow limited to PostgreSQL</text>
+  <text x="1495" y="1031" class="boxText">This ticket only covers parsing plus DB rows</text>
+
+  <line x1="430" y1="980" x2="500" y2="980" class="arrow"/>
+  <line x1="920" y1="980" x2="980" y2="980" class="arrow"/>
+  <line x1="1410" y1="980" x2="1470" y2="980" class="arrow"/>
+
+  <rect x="110" y="1140" width="1870" height="170" rx="26" fill="#0f172a" filter="url(#shadow)"/>
+  <text x="140" y="1180" class="pillText">End state</text>
+  <text x="140" y="1210" class="subtitle">The parser turns the file into rows and the persistence layer writes the business data to PostgreSQL only.</text>
+  <text x="140" y="1245" class="subtitle">Field and record validations are excluded from this ticket and handled in a separate one.</text>
+
+  <rect x="1440" y="1168" width="490" height="110" class="cardRed"/>
+  <text x="1465" y="1202" class="boxTitle">Failure branches</text>
+  <text x="1465" y="1230" class="boxText">Unsupported format or parse error</text>
+  <text x="1465" y="1257" class="smallText">These stop the file before DB row writes</text>
+</svg>
